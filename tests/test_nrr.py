@@ -153,23 +153,50 @@ def test_failure_degree_uses_wangs_vocabulary():
     for degree in ("contradicted", "partial", "inconclusive", "unstable", "artifact_driven", "overclaimed"):
         r = load("software-dead-end.json")
         r["failure_degree"] = degree
+        r["failure_degree_by"] = "source"
         assert errors(rehash(r)) == [], degree
     r = load("software-dead-end.json")
     r["failure_degree"] = "mostly failed"
+    r["failure_degree_by"] = "source"
+    assert errors(rehash(r))
+
+
+def test_failure_degree_must_say_who_judged_it():
+    r = load("software-dead-end.json")
+    r["failure_degree"] = "contradicted"
+    assert errors(rehash(copy.deepcopy(r)))          # no failure_degree_by
+    for by in ("source", "depositor", "curated", "model:example-model@1"):
+        r["failure_degree_by"] = by
+        assert errors(rehash(copy.deepcopy(r))) == [], by
+    r = load("software-dead-end.json")
+    r["failure_degree_by"] = "source"                # a judge with nothing judged
     assert errors(rehash(r))
 
 
 def test_advice_must_say_who_gave_it():
     r = load("software-dead-end.json")
+    r["origin"] = "agent_log"
+    r["depositor"] = {"kind": "agent", "id": "agent:example", "name": "Example agent"}
     r["advice"] = {"recommended_action": "change_method",
                    "recommended_alternative": "Use processes instead of threads for CPU-bound work.",
                    "risk": "high_risk_false_progress", "by": "depositor"}
     assert errors(rehash(copy.deepcopy(r))) == []
     del r["advice"]["by"]
     assert errors(rehash(copy.deepcopy(r)))
-    r["advice"]["by"] = "DeepFind thinks so"
-    assert errors(rehash(copy.deepcopy(r)))
-    r["advice"] = {"risk": "low_risk_omission", "by": "source"}  # advice with nothing to do
+    for bad in ("DeepFind thinks so", "curated", "model:example-model@1"):  # DeepFind's synthesis never sits in a record
+        r["advice"]["by"] = bad
+        assert errors(rehash(copy.deepcopy(r))), bad
+    r["advice"] = {"risk": "low_risk_omission", "by": "depositor"}  # advice with nothing to do
+    assert errors(rehash(r))
+
+
+def test_source_advice_must_say_where_and_imports_take_only_source_advice():
+    r = load("software-dead-end.json")  # origin import
+    r["advice"] = {"recommended_action": "change_method", "by": "source"}
+    assert errors(rehash(copy.deepcopy(r)))          # no evidence_location
+    r["advice"]["evidence_location"] = "Null Registry record, field failure.evidence"
+    assert errors(rehash(copy.deepcopy(r))) == []
+    r["advice"]["by"] = "depositor"                  # an import has no depositor advice
     assert errors(rehash(r))
 
 

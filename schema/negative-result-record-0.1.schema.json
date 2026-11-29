@@ -101,8 +101,13 @@
     },
     "counts_against_claim": { "enum": ["yes", "no", "unclear"] },
     "failure_degree": {
-      "description": "How the result went against the claim, from Hanchun Wang's negative-knowledge vocabulary (arXiv:2606.21024). Filled only when the source says so or a named party judged it; never guessed.",
+      "description": "How the result went against the claim, from Hanchun Wang's negative-knowledge vocabulary (arXiv:2606.21024). Filled only when the source says so or a named party judged it; never guessed. Requires failure_degree_by.",
       "enum": ["contradicted", "partial", "inconclusive", "unstable", "artifact_driven", "overclaimed"]
+    },
+    "failure_degree_by": {
+      "description": "Who judged the degree: 'source', 'depositor', 'curated' (a person at DeepFind) or 'model:' plus the model's name and version.",
+      "type": "string",
+      "pattern": "^(source|depositor|curated|model:\\S+)$"
     },
     "advice": {
       "description": "What to do instead, always labelled with who gave it. Action and risk use Hanchun Wang's vocabularies (arXiv:2606.21024).",
@@ -115,9 +120,8 @@
         "recommended_alternative": { "type": "string", "minLength": 1 },
         "risk": { "enum": ["low_risk_omission", "medium_risk_drift", "high_risk_false_progress"] },
         "by": {
-          "description": "'source' (the source's own words), 'depositor' (the person or agent who deposited the record), 'curated' (a person at DeepFind), or 'model:' plus the model's name and version.",
-          "type": "string",
-          "pattern": "^(source|depositor|curated|model:\\S+)$"
+          "description": "'source' (the source's own words; evidence_location required) or 'depositor' (the person or agent who deposited the record). DeepFind's own synthesis across records belongs in search answers, never inside a record.",
+          "enum": ["source", "depositor"]
         },
         "evidence_location": { "type": ["string", "null"] }
       }
@@ -248,6 +252,19 @@
     {
       "if": { "properties": { "status": { "const": "withdrawn" } }, "required": ["status"] },
       "then": { "required": ["withdrawal_reason"] }
+    },
+    {
+      "if": { "required": ["failure_degree"] },
+      "then": { "required": ["failure_degree_by"] },
+      "else": { "not": { "required": ["failure_degree_by"] } }
+    },
+    {
+      "if": { "properties": { "advice": { "properties": { "by": { "const": "source" } }, "required": ["by"] } }, "required": ["advice"] },
+      "then": { "properties": { "advice": { "required": ["evidence_location"], "properties": { "evidence_location": { "type": "string", "minLength": 1 } } } } }
+    },
+    {
+      "if": { "properties": { "origin": { "enum": ["import", "mined"] } }, "required": ["origin"] },
+      "then": { "properties": { "advice": { "properties": { "by": { "const": "source" } } } } }
     }
   ],
   "$defs": {

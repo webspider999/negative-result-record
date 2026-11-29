@@ -52,10 +52,11 @@ Rules:
 | `outcome` | always | What happened: `description`, plus numbers when known: `effect` (measure, value, interval low and high, interval level), `original_effect` for replications, `p_value` |
 | `failure_type` | always | One of seven kinds (list below) |
 | `failure_degree` | when known | How the result went against the claim: one of six degrees (list below) |
+| `failure_degree_by` | with a degree | Who judged the degree: `source`, `depositor`, `curated` (a person) or `model:` plus name and version |
 | `stop_reasons` | stopped studies | Why a study was stopped: one or more categories (list below); a study can stop for several reasons |
 | `stop_reasons_by` | stopped studies | Who assigned the categories: `source`, `curated` (a person), or `model:` plus the model's name and version |
 | `counts_against_claim` | always | `yes`, `no` or `unclear`: was the claim really put to the test |
-| `advice` | when given | What to do instead: `recommended_action`, `recommended_alternative`, `risk`, and `by` (who gave it: `source`, `depositor`, `curated` or `model:` plus name and version) |
+| `advice` | when given | What to do instead: `recommended_action`, `recommended_alternative`, `risk`, `evidence_location`, and `by` (who gave it: `source` or `depositor`) |
 | `transferability` | always | `scope` (list below) and `does_not_apply_when` (free text) |
 | `confidence_tier` | always | One of five tiers (list below); set by DeepFind, never by the depositor |
 | `field`, `tags`, `entities` | when known | Research field, free keywords, and named things with their standard IDs (drug, gene, condition, material, dataset, model) |
@@ -130,7 +131,7 @@ The tier says who stands behind a record. How strong the evidence is comes from 
 
 ### failure_degree
 
-From Hanchun Wang's negative-knowledge records (*Negative Knowledge as Failure-aware Shared Memory for AutoResearch*, ICML 2026 AI4Research Workshop, arXiv:2606.21024), used as they are so records can move between the two formats. Filled only when the source says so or a named party judged it.
+From Hanchun Wang's negative-knowledge records (*Negative Knowledge as Failure-aware Shared Memory for AutoResearch*, ICML 2026 AI4Research Workshop, arXiv:2606.21024), used as they are so records can move between the two formats. Filled only when the source says so or a named party judged it, and always with `failure_degree_by` naming who.
 
 | Value | Meaning |
 |---|---|
@@ -143,7 +144,7 @@ From Hanchun Wang's negative-knowledge records (*Negative Knowledge as Failure-a
 
 ### advice
 
-Advice is allowed when it says whose it is. `by` is `source` (the source's own words, for example a paper's "future studies should"), `depositor` (the person or agent who deposited the record), `curated` (a person at DeepFind) or `model:` plus the model's name and version. `recommended_action` and `risk` use Wang's vocabularies: actions `retry`, `change_method`, `narrow_claim`, `abandon_route`; risks `low_risk_omission`, `medium_risk_drift`, `high_risk_false_progress`. `recommended_alternative` is free text. `evidence_location` says where in the source the advice appears. DeepFind does not attach its own advice to imported records; advice drawn from many records belongs in search answers, citing every record it rests on.
+Advice is allowed when it says whose it is. Inside a record, `by` is `source` (the source's own words, for example a paper's "future studies should"; `evidence_location` must say where) or `depositor` (the person or agent who deposited the record). Imported and mined records take only the source's own advice. `recommended_action` and `risk` use Wang's vocabularies: actions `retry`, `change_method`, `narrow_claim`, `abandon_route`; risks `low_risk_omission`, `medium_risk_drift`, `high_risk_false_progress`. `recommended_alternative` is free text. `evidence_location` says where in the source the advice appears. DeepFind never puts its own advice inside a record: advice drawn from many records belongs in search answers, citing every record it rests on. The validator enforces all of this.
 
 ### origin
 
