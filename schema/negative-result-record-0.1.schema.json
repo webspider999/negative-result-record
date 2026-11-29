@@ -6,7 +6,7 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "format_version", "id", "url", "version", "status", "summary", "claim",
+    "format_version", "id", "url", "version", "status", "record_licence", "summary", "claim",
     "tested_on", "outcome", "failure_type", "counts_against_claim",
     "transferability", "confidence_tier", "source", "origin", "depositor",
     "performed_by", "dates", "content_hash"
@@ -26,6 +26,10 @@
     "version": { "type": "integer", "minimum": 1 },
     "status": { "enum": ["active", "withdrawn"] },
     "withdrawal_reason": { "type": "string", "minLength": 1 },
+    "record_licence": {
+      "description": "Licence on what DeepFind adds to the record (summary sentence, classifications, structure). Credit is the record's ID and address. Content taken from a source stays under the source's own terms, given in source.licence.",
+      "const": "CC-BY-4.0"
+    },
     "summary": {
       "description": "One plain sentence: what was tested, on what, what happened, how sure.",
       "type": "string",

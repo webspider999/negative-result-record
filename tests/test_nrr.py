@@ -136,6 +136,33 @@ def test_hash_ignores_id_version_and_dates():
     assert errors(r) == []
 
 
+def test_record_licence_is_required_and_fixed():
+    r = load("stopped-trial.json")
+    del r["record_licence"]
+    assert errors(r)
+    r = load("stopped-trial.json")
+    r["record_licence"] = "CC0-1.0"
+    assert errors(r)
+
+
+def test_hash_ignores_record_licence():
+    r = load("stopped-trial.json")
+    before = nrr.content_hash(r)
+    del r["record_licence"]
+    assert nrr.content_hash(r) == before
+
+
+def test_source_terms_that_forbid_cc_by_are_refused():
+    for terms in ("CC BY-SA 4.0", "CC-BY-NC-4.0", "CC BY-ND 4.0", "ODbL 1.0", "Share-alike licence", "non-commercial use only"):
+        r = load("software-dead-end.json")
+        r["source"]["licence"] = terms
+        assert any("source/licence" in e for e in errors(rehash(r))), terms
+    for terms in ("CC0-1.0", "CC BY 4.0", "ClinicalTrials.gov terms and conditions", "Apache-2.0"):
+        r = load("software-dead-end.json")
+        r["source"]["licence"] = terms
+        assert errors(rehash(r)) == [], terms
+
+
 def test_unknown_field_and_bad_values_are_rejected():
     r = load("stopped-trial.json")
     r["verdict"] = "false"

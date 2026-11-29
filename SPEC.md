@@ -12,7 +12,10 @@ One record = one claim, tested once, from one source. A paper with three failed 
 
 - The format is called **Negative Result Record**. The name is neutral on purpose: another project can adopt it without carrying the DeepFind brand. No abbreviation: WASTE already uses "NRR" for a submission type and Null Registry calls its schema "NRS".
 - The **IDs** carry the DeepFind name and only DeepFind issues them.
-- The format text is **CC0**: anyone may copy, change or adopt it without asking.
+- The **format** (this text, the schema and the code) is **CC0**: anyone may copy, change or adopt it without asking.
+- **Records** that DeepFind publishes are **CC BY 4.0** (`record_licence`): anyone may copy, change and reuse them, including commercially and for training AI models, as long as they credit the record by its ID and address, for example "DeepFind record DF000000000195, https://deepfind.com/r/DF000000000195".
+- CC BY 4.0 covers what DeepFind adds: the summary sentence, the classifications and the structure. **Content taken from a source stays under that source's own terms**, given in `source.licence`. DeepFind claims no ownership of a source's data.
+- A source whose terms do not allow this (share-alike, non-commercial or no-derivatives) is not taken in as records; the validator refuses such records.
 
 ## The permanent ID
 
@@ -40,6 +43,7 @@ Rules:
 | `format_version` | always | `0.1` |
 | `version` | always | 1, then one higher on each correction |
 | `status` | always | `active` or `withdrawn` |
+| `record_licence` | always | `CC-BY-4.0`: the licence on what DeepFind adds; the source's own content stays under `source.licence` |
 | `summary` | always | One plain sentence, 300 characters at most: what was tested, on what, what happened, how sure |
 | `claim` | always | The statement that was tested, written so it could be true or false |
 | `tested_on` | always | What it was tested on: `description`, plus `sample_size` and `sample_unit` when known |
@@ -59,7 +63,7 @@ Rules:
 | `performed_by` | always | `humans`, `ai_agent`, `mixed` or `unknown` |
 | `dates` | always | `added`; `result` and `updated` when known |
 | `related` | when known | Other DeepFind records: `same_finding`, `same_claim`, `contradicts`, `supersedes` |
-| `content_hash` | always | SHA-256 of the record body in canonical JSON (RFC 8785), for spotting duplicates and tampering. The ID, address, version, status, dates and related links are left out of the hash, so they can change without changing it |
+| `content_hash` | always | SHA-256 of the record body in canonical JSON (RFC 8785), for spotting duplicates and tampering. The ID, address, version, status, licence, dates and related links are left out of the hash, so they can change without changing it |
 | `withdrawal_reason` | withdrawn records | Why the record was withdrawn |
 
 ## Fixed lists
@@ -167,6 +171,7 @@ A stopped drug trial (facts from the published trial report and the registry ent
   "url": "https://deepfind.com/r/DF000000000195",
   "version": 1,
   "status": "active",
+  "record_licence": "CC-BY-4.0",
   "summary": "The idea that verubecestat (12 or 40 mg a day) slows mild-to-moderate Alzheimer's disease got no support from a 1,958-patient phase 3 trial, which was halted early for futility (published, peer-reviewed).",
   "claim": "Verubecestat slows cognitive and functional decline in mild-to-moderate Alzheimer's disease.",
   "tested_on": {
@@ -233,6 +238,7 @@ A software dead end from Null Registry (records there are CC0):
   "url": "https://deepfind.com/r/DF000000000292",
   "version": 1,
   "status": "active",
+  "record_licence": "CC-BY-4.0",
   "summary": "Splitting a CPU-bound pure-Python job across CPython threads did not give the expected speed-up, because the Global Interpreter Lock runs one thread at a time (one deposit in Null Registry, tied to that setup).",
   "claim": "Running a CPU-bound pure-Python workload on several CPython threads gives near-linear speed-up.",
   "tested_on": {
@@ -289,7 +295,7 @@ A software dead end from Null Registry (records there are CC0):
 
 ## What v0.1 leaves out
 
-- **Bulk screening rows.** The millions of inactive compound and target pairs in NegBioDB and Nullary enter as dataset-level pointers until a later version.
+- **Bulk screening rows.** The millions of inactive compound and target pairs in NegBioDB and Nullary enter as dataset-level pointers until a later version. NegBioDB's share-alike terms (CC BY-SA 4.0) would also rule out publishing its rows as CC BY records.
 - **Mixed replication outcomes.** Skipped and logged, not forced into a failure type.
 - **Signatures.** Null Registry signs records with Ed25519 keys; v0.1 uses a content hash only.
 - **Search-engine markup** (JSON-LD, schema.org). Comes with the record page template.

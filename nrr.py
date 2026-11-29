@@ -23,7 +23,13 @@ ID_RE = re.compile(r"DF[0-9]{12}")
 URL_PREFIX = "https://deepfind.com/r/"
 
 # Fields that identify or track a record but are not part of what it says.
-NOT_HASHED = ("id", "url", "version", "status", "withdrawal_reason", "dates", "related", "content_hash")
+NOT_HASHED = ("id", "url", "version", "status", "withdrawal_reason", "record_licence", "dates", "related", "content_hash")
+
+# Source terms that do not allow a record to be published under CC BY 4.0:
+# share-alike, non-commercial, no-derivatives, ODbL.
+INCOMPATIBLE_SOURCE_TERMS = re.compile(
+    r"\bSA\b|share-?alike|\bNC\b|non-?commercial|\bND\b|no-?deriv|\bODbL\b", re.I
+)
 
 # How a stop reason decides whether the record counts against the claim.
 STOP_REASON_GROUP = {
@@ -80,6 +86,13 @@ def validate(record: dict) -> tuple[list[str], list[str]]:
         errors.append("id: check digits do not match (mistyped or invented ID)")
     if isinstance(rid, str) and record.get("url") not in (None, URL_PREFIX + rid) and isinstance(record.get("url"), str):
         errors.append("url: must be " + URL_PREFIX + rid)
+
+    src_terms = (record.get("source") or {}).get("licence") if isinstance(record.get("source"), dict) else None
+    if isinstance(src_terms, str) and INCOMPATIBLE_SOURCE_TERMS.search(src_terms):
+        errors.append(
+            f"source/licence: '{src_terms}' does not allow publishing this record under CC BY 4.0 "
+            "(share-alike, non-commercial or no-derivatives terms)"
+        )
 
     reason = record.get("stop_reason")
     counts = record.get("counts_against_claim")

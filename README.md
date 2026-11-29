@@ -38,6 +38,7 @@ The validator checks a record against the schema and then checks what a schema c
 - the record's address matches its ID
 - a stopped study's reason agrees with whether the record counts against the claim (a trial stopped for lack of money says nothing about the drug)
 - the content hash matches the record body
+- the source's terms allow the record to be published under CC BY 4.0
 
 ## Five rules behind the format
 
@@ -49,6 +50,10 @@ The validator checks a record against the schema and then checks what a schema c
 
 ## Use it
 
-The format, schema, code and examples are released under [CC0](LICENSE): copy, change or adopt them without asking. If you run a database of negative results and want your records mapped onto this form, or see a field that does not fit your data, open an issue.
+The format, schema and code are released under [CC0](LICENSE): copy, change or adopt them without asking.
+
+Records published by DeepFind are **CC BY 4.0**: reuse them freely, including commercially and for training AI models, and credit each one by its ID and link (for example "DeepFind record DF000000000195, https://deepfind.com/r/DF000000000195"). The licence covers what DeepFind adds; content taken from a source stays under that source's terms, which every record states in `source.licence`.
+
+If you run a database of negative results and want your records mapped onto this form, or see a field that does not fit your data, open an issue.
 
 Permanent IDs (`DF` + 12 digits) are issued only by DeepFind. None has been issued yet; the IDs in this repository are examples.

@@ -4,6 +4,7 @@
   "url": "https://deepfind.com/r/DF000000000292",
   "version": 1,
   "status": "active",
+  "record_licence": "CC-BY-4.0",
   "summary": "Splitting a CPU-bound pure-Python job across CPython threads did not give the expected speed-up, because the Global Interpreter Lock runs one thread at a time (one deposit in Null Registry, tied to that setup).",
   "claim": "Running a CPU-bound pure-Python workload on several CPython threads gives near-linear speed-up.",
   "tested_on": {
