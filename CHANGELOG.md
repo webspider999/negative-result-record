@@ -4,6 +4,11 @@ Format 0.1 is a draft until the Day 7 review; changes before then are logged her
 
 ## 2026-11-29
 
+### Source mapping table brought in line with the ClinicalTrials.gov mapper (0.2)
+- `claim`: built from the intervention under test, taken from the registry's arm types; a control is never named as the treatment.
+- `confidence_tier`: `registry`; `published` only once a linked paper is checked to report this trial's result. The registry's own result links had pointed to papers older than the trial, so they are kept in `original_labels` and not trusted on their own.
+- No change to the schema, the validator or the examples.
+
 ### Hardening: every judgement names its judge
 - **New `failure_degree_by`**, required whenever `failure_degree` is set: `source`, `depositor`, `curated` or `model:<name>@<version>`. A degree without a named judge broke rule 1.
 - **`advice.by` is now `source` or `depositor` only.** DeepFind's own synthesis across records lives in search answers, never inside a record. Advice from the source must give `evidence_location`. Imported and mined records take only the source's own advice.

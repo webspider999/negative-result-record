@@ -165,7 +165,7 @@ Advice is allowed when it says whose it is. Inside a record, `by` is `source` (t
 
 | Our field | ClinicalTrials.gov (stopped trials) | FORRT: FLoRA, numbers from FReD | Null Registry (NRS-0.1) |
 |---|---|---|---|
-| `claim` | Built from intervention, condition and primary outcome | The original study's finding | `problem.statement` + `approach.summary` |
+| `claim` | Built from the intervention under test (from the registry's arm types; a control is never named as the treatment), condition and primary outcome | The original study's finding | `problem.statement` + `approach.summary` |
 | `tested_on` | Conditions, enrolment count | Replication sample (`N (Rep)` in FReD) | `environment.description` |
 | `method` | Phase and study design | Replication or reproduction | `approach.detail` |
 | `outcome` | Overall status + `whyStopped` text; posted results where they exist | Outcome label; `es_o`, `es_r`, `ci.lower_r`, `ci.upper_r`, `p_value_r` from FReD | `failure.point`, `failure.evidence` |
@@ -173,7 +173,7 @@ Advice is allowed when it says whose it is. Inside a record, `by` is `source` (t
 | `stop_reasons` | Open Targets classifier run on `whyStopped`; `stop_reasons_by` names the model | none | none |
 | `counts_against_claim` | From the stop-reason table above | `yes` for Failed | `yes` |
 | `transferability.scope` | `unknown` unless stated | `unknown` unless stated | Mapped from `transferability.scope` |
-| `confidence_tier` | `registry`; `published` when a linked paper reports it | `published` | `deposited`; `reproduced` only with a confirmed outside verification |
+| `confidence_tier` | `registry`; `published` only once a linked paper is checked to report this trial's result (the registry's own result links are kept in `original_labels`, not trusted on their own) | `published` | `deposited`; `reproduced` only with a confirmed outside verification |
 | `source.licence` | ClinicalTrials.gov terms | CC BY 4.0 | CC0 |
 
 Facts checked on 2026-11-29:
