@@ -78,16 +78,26 @@
         "failed_reproduction", "stopped_early", "method_dead_end", "abandoned"
       ]
     },
-    "stop_reason": {
-      "description": "Open Targets stop-reason category. Endpoint Met and Success are not accepted: those studies stopped because the treatment worked.",
-      "enum": [
-        "Negative", "Safety and Side Effects",
-        "Business or Administrative", "Insufficient Enrolment",
-        "Logistics or Resources", "Study Staff Moved", "Covid 19",
-        "Another Study", "Regulatory", "Study Design",
-        "Interim Analysis", "Insufficient Data", "Ethical Reason",
-        "No Context", "Invalid Reason"
-      ]
+    "stop_reasons": {
+      "description": "Why a study stopped: one or more Open Targets stop-reason categories (a study can stop for several reasons). Endpoint Met and Success are not accepted: those studies stopped because the treatment worked.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "Negative", "Safety and Side Effects",
+          "Business or Administrative", "Insufficient Enrolment",
+          "Logistics or Resources", "Study Staff Moved", "Covid 19",
+          "Another Study", "Regulatory", "Study Design",
+          "Interim Analysis", "Insufficient Data", "Ethical Reason",
+          "No Context", "Invalid Reason"
+        ]
+      }
+    },
+    "stop_reasons_by": {
+      "description": "Who assigned the stop-reason categories: 'source' (the source states them), 'curated' (a person classified the source's text), or 'model:' plus the model's name and version (a classifier did).",
+      "type": "string",
+      "pattern": "^(source|curated|model:\\S+)$"
     },
     "counts_against_claim": { "enum": ["yes", "no", "unclear"] },
     "transferability": {
@@ -198,8 +208,8 @@
   "allOf": [
     {
       "if": { "properties": { "failure_type": { "const": "stopped_early" } }, "required": ["failure_type"] },
-      "then": { "required": ["stop_reason"] },
-      "else": { "not": { "required": ["stop_reason"] } }
+      "then": { "required": ["stop_reasons", "stop_reasons_by"] },
+      "else": { "not": { "anyOf": [{ "required": ["stop_reasons"] }, { "required": ["stop_reasons_by"] }] } }
     },
     {
       "if": { "properties": { "origin": { "enum": ["import", "mined"] } }, "required": ["origin"] },

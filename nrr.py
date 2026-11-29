@@ -51,6 +51,27 @@ STOP_REASON_GROUP = {
 }
 
 
+def counts_from_stop_reasons(reasons: list) -> str | None:
+    """A study that stopped for several reasons counts against the claim if any reason does;
+    otherwise it is unclear if any reason is unclear; otherwise it does not count."""
+    groups = {STOP_REASON_GROUP.get(r) for r in reasons}
+    if not reasons or None in groups:
+        return None
+    if "yes" in groups:
+        return "yes"
+    if "unclear" in groups:
+        return "unclear"
+    return "no"
+
+
+# Running numbers from 9,000,000,000 up are reserved for drafts and tests and are never issued.
+DRAFT_FROM = 9_000_000_000
+
+
+def is_draft_id(df_id: str) -> bool:
+    return id_valid(df_id) and int(df_id[2:12]) >= DRAFT_FROM
+
+
 def id_make(number: int) -> str:
     """DF + 10-digit running number + 2 check digits (ISO 7064 MOD 97-10)."""
     if not 0 < number < 10**10:
@@ -94,11 +115,12 @@ def validate(record: dict) -> tuple[list[str], list[str]]:
             "(share-alike, non-commercial or no-derivatives terms)"
         )
 
-    reason = record.get("stop_reason")
+    reasons = record.get("stop_reasons")
     counts = record.get("counts_against_claim")
-    if reason in STOP_REASON_GROUP and counts in ("yes", "no", "unclear") and STOP_REASON_GROUP[reason] != counts:
+    expected = counts_from_stop_reasons(reasons) if isinstance(reasons, list) else None
+    if expected and counts in ("yes", "no", "unclear") and expected != counts:
         errors.append(
-            f"counts_against_claim: stop reason '{reason}' means '{STOP_REASON_GROUP[reason]}', record says '{counts}'"
+            f"counts_against_claim: stop reasons {reasons} mean '{expected}', record says '{counts}'"
         )
 
     stated = record.get("content_hash")

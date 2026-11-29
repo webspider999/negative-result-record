@@ -33,6 +33,7 @@ Rules:
 - A mistyped ID, or one made up by an AI model, fails the check instead of pointing at a different record. Every single wrong digit and every swap of two neighbouring digits is caught, and about 99 of every 100 random numbers fail (see `tests/`).
 - A correction raises `version`; earlier versions stay readable. A withdrawn record keeps its page and says why.
 - No ID has been issued yet. The IDs in this document and in `examples/` are examples.
+- Running numbers from 9,000,000,000 up (IDs starting `DF9`) are reserved for drafts and tests and are never issued, so a draft that gets out can never be mistaken for a real record.
 
 ## The fields
 
@@ -50,7 +51,8 @@ Rules:
 | `method` | when known | How it was tested: `description`, `design`, `preregistered` |
 | `outcome` | always | What happened: `description`, plus numbers when known: `effect` (measure, value, interval low and high, interval level), `original_effect` for replications, `p_value` |
 | `failure_type` | always | One of seven kinds (list below) |
-| `stop_reason` | stopped studies | Why a study was stopped (list below) |
+| `stop_reasons` | stopped studies | Why a study was stopped: one or more categories (list below); a study can stop for several reasons |
+| `stop_reasons_by` | stopped studies | Who assigned the categories: `source`, `curated` (a person), or `model:` plus the model's name and version |
 | `counts_against_claim` | always | `yes`, `no` or `unclear`: was the claim really put to the test |
 | `transferability` | always | `scope` (list below) and `does_not_apply_when` (free text) |
 | `confidence_tier` | always | One of five tiers (list below); set by DeepFind, never by the depositor |
@@ -76,7 +78,7 @@ Rules:
 | `opposite_result` | The effect went the other way, or the thing did harm |
 | `failed_replication` | An earlier finding did not hold when repeated with new data |
 | `failed_reproduction` | Re-running the original data or code gave a different answer |
-| `stopped_early` | A study ended before it could finish; `stop_reason` says why |
+| `stopped_early` | A study ended before it could finish; `stop_reasons` says why |
 | `method_dead_end` | The technique or approach did not work |
 | `abandoned` | A line of work was dropped before any real test |
 
@@ -88,9 +90,11 @@ Most stopped studies did not stop because the idea failed. This field keeps "the
 - `no`: the attempt ended without testing the claim (money, recruitment, logistics, dropped early)
 - `unclear`: the source does not say enough to tell
 
-### stop_reason
+### stop_reasons
 
-The 17 category names of the Open Targets stop-reason classifier, used as they are. First-pass grouping, still to be checked against the grouping in the Open Targets paper:
+The 17 category names of the Open Targets stop-reason classifier, used as they are. A study can carry several: the Open Targets classifier is multi-label. `stop_reasons_by` says who assigned them, because a classifier is not always right (Open Targets report micro F1 0.91 in cross-validation and 0.70 to 0.83 on independently curated reasons).
+
+The grouping below is DeepFind's. Open Targets do not publish a grouping of their own; their paper treats lack of efficacy and futility as negative, safety as a safety outcome, and insufficient enrolment as neutral, which this grouping follows.
 
 | counts_against_claim | Stop reasons |
 |---|---|
@@ -98,6 +102,8 @@ The 17 category names of the Open Targets stop-reason classifier, used as they a
 | `no` | Business or Administrative; Insufficient Enrolment; Logistics or Resources; Study Staff Moved; Covid 19; Another Study; Regulatory; Study Design |
 | `unclear` | Interim Analysis; Insufficient Data; Ethical Reason; No Context; Invalid Reason |
 | not taken in | Endpoint Met; Success (those studies stopped because the treatment worked) |
+
+With several reasons: the record counts against the claim if any reason does; otherwise it is unclear if any reason is unclear; otherwise it does not count. A study with Endpoint Met or Success among its reasons is not taken in.
 
 ### transferability.scope
 
@@ -144,7 +150,7 @@ The tier says who stands behind a record. How strong the evidence is comes from 
 | `method` | Phase and study design | Replication or reproduction | `approach.detail` |
 | `outcome` | Overall status + `whyStopped` text; posted results where they exist | Outcome label; `es_o`, `es_r`, `ci.lower_r`, `ci.upper_r`, `p_value_r` from FReD | `failure.point`, `failure.evidence` |
 | `failure_type` | `stopped_early` | `failed_replication` or `failed_reproduction` | `method_dead_end` |
-| `stop_reason` | Open Targets classifier run on `whyStopped` | none | none |
+| `stop_reasons` | Open Targets classifier run on `whyStopped`; `stop_reasons_by` names the model | none | none |
 | `counts_against_claim` | From the stop-reason table above | `yes` for Failed | `yes` |
 | `transferability.scope` | `unknown` unless stated | `unknown` unless stated | Mapped from `transferability.scope` |
 | `confidence_tier` | `registry`; `published` when a linked paper reports it | `published` | `deposited`; `reproduced` only with a confirmed outside verification |
@@ -188,7 +194,10 @@ A stopped drug trial (facts from the published trial report and the registry ent
     "description": "Stopped early for futility, within 5 months of its scheduled end. No reduction in cognitive or functional decline; adverse events were more common on the drug."
   },
   "failure_type": "stopped_early",
-  "stop_reason": "Negative",
+  "stop_reasons": [
+    "Negative"
+  ],
+  "stop_reasons_by": "curated",
   "counts_against_claim": "yes",
   "transferability": {
     "scope": "unknown",
@@ -225,7 +234,7 @@ A stopped drug trial (facts from the published trial report and the registry ent
   "dates": {
     "added": "2026-11-29"
   },
-  "content_hash": "sha256:9a67c6822fc5f691229519624172846a4af50c2e5f3b3bc4156ff22a13514dc3"
+  "content_hash": "sha256:bc8242fac47d4e5a788596e34f0fad0aa7102c796ca2df011ca70bee862b11a4"
 }
 ```
 
@@ -303,7 +312,7 @@ A software dead end from Null Registry (records there are CC0):
 ## Open points
 
 - Are seven failure types the right cut once 100 real records are on the form?
-- Does the yes, no, unclear grouping of stop reasons match the Open Targets paper?
+- Does the yes, no, unclear grouping of stop reasons hold up on 100 real records?
 - Which tier fits a curated database entry that is also a peer-reviewed paper?
 
 ## Sources checked

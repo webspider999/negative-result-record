@@ -21,7 +21,10 @@
     "description": "Stopped early for futility, within 5 months of its scheduled end. No reduction in cognitive or functional decline; adverse events were more common on the drug."
   },
   "failure_type": "stopped_early",
-  "stop_reason": "Negative",
+  "stop_reasons": [
+    "Negative"
+  ],
+  "stop_reasons_by": "curated",
   "counts_against_claim": "yes",
   "transferability": {
     "scope": "unknown",
@@ -58,5 +61,5 @@
   "dates": {
     "added": "2026-11-29"
   },
-  "content_hash": "sha256:9a67c6822fc5f691229519624172846a4af50c2e5f3b3bc4156ff22a13514dc3"
+  "content_hash": "sha256:bc8242fac47d4e5a788596e34f0fad0aa7102c796ca2df011ca70bee862b11a4"
 }

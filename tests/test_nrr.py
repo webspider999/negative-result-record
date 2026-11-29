@@ -92,31 +92,67 @@ def test_deposit_without_source_link_is_allowed_but_needs_depositor_id():
     assert errors(rehash(r)) == []
 
 
-def test_stopped_study_needs_a_reason():
+def test_stopped_study_needs_reasons_and_who_gave_them():
     r = load("stopped-trial.json")
-    del r["stop_reason"]
+    del r["stop_reasons"]
+    assert errors(rehash(r))
+    r = load("stopped-trial.json")
+    del r["stop_reasons_by"]
+    assert errors(rehash(r))
+    r = load("stopped-trial.json")
+    r["stop_reasons"] = []
+    assert errors(rehash(r))
+    for by in ("source", "curated", "model:opentargets/stop_reasons_classificator_multi_label@abc123"):
+        r = load("stopped-trial.json")
+        r["stop_reasons_by"] = by
+        assert errors(rehash(r)) == [], by
+    r["stop_reasons_by"] = "a guess"
     assert errors(rehash(r))
 
 
-def test_stop_reason_only_on_stopped_studies():
+def test_stop_reasons_only_on_stopped_studies():
     r = load("software-dead-end.json")
-    r["stop_reason"] = "Negative"
+    r["stop_reasons"] = ["Negative"]
+    assert errors(rehash(r))
+    r = load("software-dead-end.json")
+    r["stop_reasons_by"] = "curated"
     assert errors(rehash(r))
 
 
 def test_studies_that_stopped_for_success_are_refused():
     for reason in ("Success", "Endpoint Met"):
         r = load("stopped-trial.json")
-        r["stop_reason"] = reason
+        r["stop_reasons"] = [reason]
         assert errors(rehash(r))
 
 
 def test_business_stop_cannot_count_against_the_claim():
     r = load("stopped-trial.json")
-    r["stop_reason"] = "Business or Administrative"
+    r["stop_reasons"] = ["Business or Administrative"]
     assert any("counts_against_claim" in e for e in errors(rehash(copy.deepcopy(r))))
     r["counts_against_claim"] = "no"
     assert errors(rehash(r)) == []
+
+
+def test_several_stop_reasons_combine():
+    cases = [
+        (["Insufficient Enrolment", "Negative"], "yes"),
+        (["Business or Administrative", "Safety and Side Effects"], "yes"),
+        (["Insufficient Enrolment", "Interim Analysis"], "unclear"),
+        (["Business or Administrative", "Logistics or Resources"], "no"),
+    ]
+    for reasons, counts in cases:
+        assert nrr.counts_from_stop_reasons(reasons) == counts
+        r = load("stopped-trial.json")
+        r["stop_reasons"] = reasons
+        r["counts_against_claim"] = counts
+        assert errors(rehash(r)) == [], reasons
+
+
+def test_draft_ids_are_reserved():
+    assert nrr.is_draft_id(nrr.id_make(9_000_000_001))
+    assert not nrr.is_draft_id(nrr.id_make(1))
+    assert not nrr.is_draft_id("DF900000000100")  # fails the check digits
 
 
 def test_tampered_record_fails_the_hash():
