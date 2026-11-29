@@ -1,0 +1,314 @@
+# Negative Result Record: format 0.1 (draft)
+
+Status: draft, 2026-11-29. The format is being tried on real records from three sources and will be frozen as v0.1 after that review. Expect changes until then. The machine-checkable version is `schema/negative-result-record-0.1.schema.json`; `nrr.py` checks records against it.
+
+## What it is
+
+One form for writing down something that was tried and did not work, so a person or an AI model can find it, read it in ten seconds and judge how far to trust it. Every source DeepFind takes in (trial registries, replication databases, agent logs, mined papers, direct deposits) is rewritten onto this one form.
+
+One record = one claim, tested once, from one source. A paper with three failed experiments becomes three records.
+
+## Name, ownership, licence
+
+- The format is called **Negative Result Record**. The name is neutral on purpose: another project can adopt it without carrying the DeepFind brand. No abbreviation: WASTE already uses "NRR" for a submission type and Null Registry calls its schema "NRS".
+- The **IDs** carry the DeepFind name and only DeepFind issues them.
+- The format text is **CC0**: anyone may copy, change or adopt it without asking.
+
+## The permanent ID
+
+| | |
+|---|---|
+| Shape | `DF` + 12 digits, for example `DF000000000195` |
+| Digits 1 to 10 | running number (room for 10 billion records) |
+| Digits 11 and 12 | check digits, ISO 7064 MOD 97-10 (the method IBAN bank numbers use) |
+| Valid when | the 12 digits, read as one number, leave remainder 1 when divided by 97 |
+| Addresses | `deepfind.com/r/DF000000000195` for the page; add `.json` for the data, `.txt` for plain text |
+
+Rules:
+
+- An ID is never reused, never changed, and carries no meaning (no field code, no source code, no date).
+- A mistyped ID, or one made up by an AI model, fails the check instead of pointing at a different record. Every single wrong digit and every swap of two neighbouring digits is caught, and about 99 of every 100 random numbers fail (see `tests/`).
+- A correction raises `version`; earlier versions stay readable. A withdrawn record keeps its page and says why.
+- No ID has been issued yet. The IDs in this document and in `examples/` are examples.
+
+## The fields
+
+| Field | Needed | What it holds |
+|---|---|---|
+| `id` | always | Permanent DeepFind ID |
+| `url` | always | The record's own full address, `https://deepfind.com/r/` + the ID, so a copied record still leads back to its page |
+| `format_version` | always | `0.1` |
+| `version` | always | 1, then one higher on each correction |
+| `status` | always | `active` or `withdrawn` |
+| `summary` | always | One plain sentence, 300 characters at most: what was tested, on what, what happened, how sure |
+| `claim` | always | The statement that was tested, written so it could be true or false |
+| `tested_on` | always | What it was tested on: `description`, plus `sample_size` and `sample_unit` when known |
+| `method` | when known | How it was tested: `description`, `design`, `preregistered` |
+| `outcome` | always | What happened: `description`, plus numbers when known: `effect` (measure, value, interval low and high, interval level), `original_effect` for replications, `p_value` |
+| `failure_type` | always | One of seven kinds (list below) |
+| `stop_reason` | stopped studies | Why a study was stopped (list below) |
+| `counts_against_claim` | always | `yes`, `no` or `unclear`: was the claim really put to the test |
+| `transferability` | always | `scope` (list below) and `does_not_apply_when` (free text) |
+| `confidence_tier` | always | One of five tiers (list below); set by DeepFind, never by the depositor |
+| `field`, `tags`, `entities` | when known | Research field, free keywords, and named things with their standard IDs (drug, gene, condition, material, dataset, model) |
+| `links` | when known | `tested_work` (where the claim came from), `report` (where this result is written up), `registration`, `data`, `code` |
+| `source` | always | Where the record came from: `name`, `record_id`, `url`, `licence`, `retrieved` (date), `changes` (what we changed), `original_labels` (the source's own codes, kept as they were). The `url` is required for every imported or mined record |
+| `origin` | always | `import`, `mined`, `deposit` or `agent_log` |
+| `extraction` | mined records | `model`, `prompt_version`, `evidence_location`, and `evidence_quote` where the source licence allows quoting |
+| `depositor` | always | `kind` (person, agent, organisation, import), `id` (ORCID or agent key), `name` |
+| `performed_by` | always | `humans`, `ai_agent`, `mixed` or `unknown` |
+| `dates` | always | `added`; `result` and `updated` when known |
+| `related` | when known | Other DeepFind records: `same_finding`, `same_claim`, `contradicts`, `supersedes` |
+| `content_hash` | always | SHA-256 of the record body in canonical JSON (RFC 8785), for spotting duplicates and tampering. The ID, address, version, status, dates and related links are left out of the hash, so they can change without changing it |
+| `withdrawal_reason` | withdrawn records | Why the record was withdrawn |
+
+## Fixed lists
+
+### failure_type
+
+| Value | Meaning |
+|---|---|
+| `null_result` | Looked for an effect, found none |
+| `opposite_result` | The effect went the other way, or the thing did harm |
+| `failed_replication` | An earlier finding did not hold when repeated with new data |
+| `failed_reproduction` | Re-running the original data or code gave a different answer |
+| `stopped_early` | A study ended before it could finish; `stop_reason` says why |
+| `method_dead_end` | The technique or approach did not work |
+| `abandoned` | A line of work was dropped before any real test |
+
+### counts_against_claim
+
+Most stopped studies did not stop because the idea failed. This field keeps "the drug did not work" apart from "the sponsor ran out of money".
+
+- `yes`: the claim was put to a real test and did not hold
+- `no`: the attempt ended without testing the claim (money, recruitment, logistics, dropped early)
+- `unclear`: the source does not say enough to tell
+
+### stop_reason
+
+The 17 category names of the Open Targets stop-reason classifier, used as they are. First-pass grouping, still to be checked against the grouping in the Open Targets paper:
+
+| counts_against_claim | Stop reasons |
+|---|---|
+| `yes` | Negative; Safety and Side Effects |
+| `no` | Business or Administrative; Insufficient Enrolment; Logistics or Resources; Study Staff Moved; Covid 19; Another Study; Regulatory; Study Design |
+| `unclear` | Interim Analysis; Insufficient Data; Ethical Reason; No Context; Invalid Reason |
+| not taken in | Endpoint Met; Success (those studies stopped because the treatment worked) |
+
+### transferability.scope
+
+| Value | Meaning | Null Registry equivalent |
+|---|---|---|
+| `broad` | Failed across several independent settings; expect it to fail elsewhere | `universal` |
+| `setup_bound` | Tied to this setup: dose, model, protocol, equipment, software environment | `environment_bound` |
+| `sample_bound` | Tied to this sample, population or dataset | `data_bound` |
+| `unknown` | Not stated | `unknown` |
+
+`does_not_apply_when` holds the depositor's own view of where the failure would not carry over.
+
+### confidence_tier, lowest to highest
+
+1. `deposited`: one identified person or agent reports it; nobody else has checked
+2. `co_signed`: a second identified researcher puts their name to it
+3. `registry`: on file in an official registry or a curated database
+4. `published`: written up in a peer-reviewed paper
+5. `reproduced`: the same failure was found again by an independent team
+
+The tier says who stands behind a record. How strong the evidence is comes from the numbers (sample size, effect, interval). A published result from 12 people is still thin.
+
+### origin
+
+`import` (rewritten from a structured source), `mined` (pulled out of a paper by a model), `deposit` (entered by a person), `agent_log` (logged by an AI agent).
+
+## Rules
+
+1. **Nothing is invented.** A field is filled only from the source. Unknown stays empty or `unknown`. For mined records every filled field must trace back to a located passage in the paper.
+2. **One sentence first.** The `summary` is the first line of every page and every text file.
+3. **Report what happened, not a verdict.** A record never says a claim is false. One failed attempt does not settle a question.
+4. **Nobody grades their own record.** DeepFind sets the tier from evidence; a depositor cannot raise it.
+5. **The source's own words are kept.** Where a source's code is rewritten into ours, the original goes in `source.original_labels`.
+6. **The source's terms travel with the record:** licence, date taken, what was changed.
+7. **Unsigned and anonymous deposits are not accepted in v0.1.**
+8. **Every imported or mined record links to its source.** No link, no record. The link is never the only pointer: the source's own stable identifier (trial number, DOI, record ID) is kept beside it, because links die. Only direct deposits of unpublished work are exempt.
+
+## How the first three sources map
+
+| Our field | ClinicalTrials.gov (stopped trials) | FORRT: FLoRA, numbers from FReD | Null Registry (NRS-0.1) |
+|---|---|---|---|
+| `claim` | Built from intervention, condition and primary outcome | The original study's finding | `problem.statement` + `approach.summary` |
+| `tested_on` | Conditions, enrolment count | Replication sample (`N (Rep)` in FReD) | `environment.description` |
+| `method` | Phase and study design | Replication or reproduction | `approach.detail` |
+| `outcome` | Overall status + `whyStopped` text; posted results where they exist | Outcome label; `es_o`, `es_r`, `ci.lower_r`, `ci.upper_r`, `p_value_r` from FReD | `failure.point`, `failure.evidence` |
+| `failure_type` | `stopped_early` | `failed_replication` or `failed_reproduction` | `method_dead_end` |
+| `stop_reason` | Open Targets classifier run on `whyStopped` | none | none |
+| `counts_against_claim` | From the stop-reason table above | `yes` for Failed | `yes` |
+| `transferability.scope` | `unknown` unless stated | `unknown` unless stated | Mapped from `transferability.scope` |
+| `confidence_tier` | `registry`; `published` when a linked paper reports it | `published` | `deposited`; `reproduced` only with a confirmed outside verification |
+| `source.licence` | ClinicalTrials.gov terms | CC BY 4.0 | CC0 |
+
+Facts checked on 2026-11-29:
+
+- **ClinicalTrials.gov.** The reason field is `protocolSection.statusModule.whyStopped`; the stopped statuses are TERMINATED, WITHDRAWN and SUSPENDED. Its terms ask for attribution, a visible processing date and a description of any changes, forbid claiming ownership of the database, and warn that some data may carry third-party copyright (wording from the classic site's terms page).
+- **Open Targets stop reasons.** A classifier with 17 categories, fine-tuned on 3,747 hand-labelled reasons and used to classify 28,842 stopped trials. The model and its training set are on Hugging Face under Apache-2.0; reported validation accuracy 0.976. In that work, 12.7% of the trials had stopped for safety or efficacy reasons.
+- **FLoRA.** Zenodo record 24477135, version 2026.11.2 (23 Nov 2026), CC BY 4.0, files `flora.csv` and `CODEBOOK.md`. 2,884 records: 2,659 replications and 225 reproductions. Each row pairs one original study with one replication or reproduction report. Replications are coded Successful, Failed or Mixed from the report authors' own conclusions. Effect sizes, sample sizes, p-values and intervals live in the companion FReD database (OSF project, CC BY 4.0). FORRT's own warning applies: a Failed label does not say why it failed.
+- **Null Registry.** Schema NRS-0.1. Records are CC0; spec and code are Apache-2.0. 31 records in the public index. IDs are content hashes; records are never edited, only superseded; authors cannot raise their own confidence level; signatures use Ed25519.
+- **Not in the first three.** WASTE lists eight submission types and 21,778 indexed failures across 8 sources and 13 disciplines, with no API or bulk download yet and no stated licence for the indexed records. The nullspace README defines no schema and states no licence.
+
+## Worked examples
+
+Both are real cases rewritten by hand. The IDs are examples, not issued.
+
+A stopped drug trial (facts from the published trial report and the registry entry):
+
+```json
+{
+  "format_version": "0.1",
+  "id": "DF000000000195",
+  "url": "https://deepfind.com/r/DF000000000195",
+  "version": 1,
+  "status": "active",
+  "summary": "The idea that verubecestat (12 or 40 mg a day) slows mild-to-moderate Alzheimer's disease got no support from a 1,958-patient phase 3 trial, which was halted early for futility (published, peer-reviewed).",
+  "claim": "Verubecestat slows cognitive and functional decline in mild-to-moderate Alzheimer's disease.",
+  "tested_on": {
+    "description": "Adults aged 55 to 85 with mild-to-moderate Alzheimer's disease",
+    "sample_size": 1958,
+    "sample_unit": "patients"
+  },
+  "method": {
+    "description": "Randomised, double-blind, placebo-controlled phase 3 trial over 78 weeks; 12 mg or 40 mg a day against placebo",
+    "design": "randomised controlled trial",
+    "preregistered": true
+  },
+  "outcome": {
+    "description": "Stopped early for futility, within 5 months of its scheduled end. No reduction in cognitive or functional decline; adverse events were more common on the drug."
+  },
+  "failure_type": "stopped_early",
+  "stop_reason": "Negative",
+  "counts_against_claim": "yes",
+  "transferability": {
+    "scope": "unknown",
+    "does_not_apply_when": null
+  },
+  "confidence_tier": "published",
+  "field": "Medicine",
+  "tags": [
+    "Alzheimer's disease",
+    "verubecestat",
+    "BACE1 inhibitor"
+  ],
+  "links": {
+    "registration": "https://clinicaltrials.gov/study/NCT01739348",
+    "report": "https://pubmed.ncbi.nlm.nih.gov/29719179/"
+  },
+  "source": {
+    "name": "ClinicalTrials.gov",
+    "record_id": "NCT01739348",
+    "url": "https://clinicaltrials.gov/study/NCT01739348",
+    "licence": "ClinicalTrials.gov terms and conditions",
+    "retrieved": "2026-11-29",
+    "changes": "Rewritten by hand into this format as a worked example; summary sentence and stop reason added by DeepFind.",
+    "original_labels": {
+      "overallStatus": "TERMINATED"
+    }
+  },
+  "origin": "import",
+  "depositor": {
+    "kind": "import",
+    "name": "DeepFind"
+  },
+  "performed_by": "humans",
+  "dates": {
+    "added": "2026-11-29"
+  },
+  "content_hash": "sha256:9a67c6822fc5f691229519624172846a4af50c2e5f3b3bc4156ff22a13514dc3"
+}
+```
+
+A software dead end from Null Registry (records there are CC0):
+
+```json
+{
+  "format_version": "0.1",
+  "id": "DF000000000292",
+  "url": "https://deepfind.com/r/DF000000000292",
+  "version": 1,
+  "status": "active",
+  "summary": "Splitting a CPU-bound pure-Python job across CPython threads did not give the expected speed-up, because the Global Interpreter Lock runs one thread at a time (one deposit in Null Registry, tied to that setup).",
+  "claim": "Running a CPU-bound pure-Python workload on several CPython threads gives near-linear speed-up.",
+  "tested_on": {
+    "description": "CPython with the Global Interpreter Lock"
+  },
+  "method": {
+    "description": "Split pure-Python computation across threads"
+  },
+  "outcome": {
+    "description": "No near-linear scaling: only one thread runs Python bytecode at a time."
+  },
+  "failure_type": "method_dead_end",
+  "counts_against_claim": "yes",
+  "transferability": {
+    "scope": "setup_bound",
+    "does_not_apply_when": null
+  },
+  "confidence_tier": "deposited",
+  "field": "Computer Science",
+  "tags": [
+    "python",
+    "cpython",
+    "threading",
+    "gil",
+    "parallelism",
+    "performance"
+  ],
+  "source": {
+    "name": "Null Registry",
+    "record_id": "nr:sha256:9852c7ff537d31cbda1a9bebd590d419b6eec52fcbd59c756b5e3b0f09dbb6f1",
+    "url": "https://nullregistry.org/registry-index.json",
+    "licence": "CC0-1.0",
+    "retrieved": "2026-11-29",
+    "changes": "Rewritten into this format; summary sentence added by DeepFind.",
+    "original_labels": {
+      "failure.mode": "performance",
+      "transferability.scope": "environment_bound",
+      "confidence.level": "reproduced_once",
+      "verifications.confirmed": 0
+    }
+  },
+  "origin": "import",
+  "depositor": {
+    "kind": "import",
+    "name": "DeepFind"
+  },
+  "performed_by": "unknown",
+  "dates": {
+    "added": "2026-11-29"
+  },
+  "content_hash": "sha256:2dbbaa1effdb21569e63c7bd1637c3dba95007b575dbcfc6b1aa2793718e86a0"
+}
+```
+
+## What v0.1 leaves out
+
+- **Bulk screening rows.** The millions of inactive compound and target pairs in NegBioDB and Nullary enter as dataset-level pointers until a later version.
+- **Mixed replication outcomes.** Skipped and logged, not forced into a failure type.
+- **Signatures.** Null Registry signs records with Ed25519 keys; v0.1 uses a content hash only.
+- **Search-engine markup** (JSON-LD, schema.org). Comes with the record page template.
+
+## Open points
+
+- Are seven failure types the right cut once 100 real records are on the form?
+- Does the yes, no, unclear grouping of stop reasons match the Open Targets paper?
+- Which tier fits a curated database entry that is also a peer-reviewed paper?
+
+## Sources checked
+
+- Null Registry spec and index: https://nullregistry.org/SPEC.md and https://nullregistry.org/registry-index.json
+- FLoRA dataset: https://zenodo.org/records/24477135 and https://forrt.org/replication-hub/flora/
+- FReD: https://osf.io/9r62x and https://forrt.org/fred/reference/code_replication_outcomes.html
+- ClinicalTrials.gov terms: https://classic.clinicaltrials.gov/ct2/about-site/terms-conditions
+- `whyStopped` field path: https://aact.ctti-clinicaltrials.org/documentation/432
+- Open Targets stop reasons: https://platform-docs.opentargets.org/drug/clinical-report, https://huggingface.co/opentargets/clinical_trial_stop_reasons and https://embl.org/news/?p=69497
+- Verubecestat trial: https://pubmed.ncbi.nlm.nih.gov/29719179/, https://pmc.ncbi.nlm.nih.gov/articles/PMC6776074 and https://clinicaltrials.gov/study/NCT01739348
+- WASTE: https://wastejournal.org/
+- nullspace: https://github.com/alexa-loste/nullspace
+- Null-result schema proposal ("Dead Science Walking"): https://arxiv.org/abs/2606.04220
