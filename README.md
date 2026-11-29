@@ -1,0 +1,54 @@
+# Negative Result Record
+
+One open format for writing down something that was tried and did not work, so a person or an AI model can find it, read it in ten seconds and judge how far to trust it.
+
+Science records what worked and mostly discards what did not. The failures that do get recorded sit in separate places with separate layouts: trial registries, replication databases, agent logs, null-result journals. This format is one form they can all be written on.
+
+**Status: draft 0.1.** It is being tried on real records and will change before it is frozen. Maintained by [DeepFind](https://deepfind.com).
+
+## What a record looks like
+
+The first line of every record is one plain sentence: what was tested, on what, what happened, how sure.
+
+> The idea that verubecestat (12 or 40 mg a day) slows mild-to-moderate Alzheimer's disease got no support from a 1,958-patient phase 3 trial, which was halted early for futility (published, peer-reviewed).
+
+Then the same thing as fields: the claim, what it was tested on, the method, the outcome, the kind of failure, whether it counts against the claim, how far it transfers, who stands behind it, and where it came from. Full records are in [`examples/`](examples/).
+
+## What is here
+
+| File | What it is |
+|---|---|
+| [`SPEC.md`](SPEC.md) | The format in plain words: every field, the fixed lists, the rules |
+| [`schema/negative-result-record-0.1.schema.json`](schema/negative-result-record-0.1.schema.json) | The same format as a JSON Schema (draft 2020-12) a program can check |
+| [`nrr.py`](nrr.py) | Validator, ID checker and content hash |
+| [`examples/`](examples/) | Real cases written on the form |
+| [`tests/`](tests/) | Tests for the validator |
+
+## Check a record
+
+```
+pip install -r requirements.txt
+python nrr.py validate examples/*.json
+python nrr.py id-check DF000000000195
+```
+
+The validator checks a record against the schema and then checks what a schema cannot:
+
+- the ID's check digits, so a mistyped or invented ID fails instead of pointing at another record
+- the record's address matches its ID
+- a stopped study's reason agrees with whether the record counts against the claim (a trial stopped for lack of money says nothing about the drug)
+- the content hash matches the record body
+
+## Five rules behind the format
+
+1. **Nothing is invented.** A field is filled only from the source. Unknown stays unknown.
+2. **One sentence first.**
+3. **Report what happened, not a verdict.** One failed attempt does not settle a question.
+4. **Nobody grades their own record.** The confidence tier is set from evidence, not by the depositor.
+5. **The source's own words and terms are kept**, with a link back.
+
+## Use it
+
+The format, schema, code and examples are released under [CC0](LICENSE): copy, change or adopt them without asking. If you run a database of negative results and want your records mapped onto this form, or see a field that does not fit your data, open an issue.
+
+Permanent IDs (`DF` + 12 digits) are issued only by DeepFind. None has been issued yet; the IDs in this repository are examples.

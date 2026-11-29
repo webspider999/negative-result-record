@@ -1,0 +1,58 @@
+{
+  "format_version": "0.1",
+  "id": "DF000000000292",
+  "url": "https://deepfind.com/r/DF000000000292",
+  "version": 1,
+  "status": "active",
+  "summary": "Splitting a CPU-bound pure-Python job across CPython threads did not give the expected speed-up, because the Global Interpreter Lock runs one thread at a time (one deposit in Null Registry, tied to that setup).",
+  "claim": "Running a CPU-bound pure-Python workload on several CPython threads gives near-linear speed-up.",
+  "tested_on": {
+    "description": "CPython with the Global Interpreter Lock"
+  },
+  "method": {
+    "description": "Split pure-Python computation across threads"
+  },
+  "outcome": {
+    "description": "No near-linear scaling: only one thread runs Python bytecode at a time."
+  },
+  "failure_type": "method_dead_end",
+  "counts_against_claim": "yes",
+  "transferability": {
+    "scope": "setup_bound",
+    "does_not_apply_when": null
+  },
+  "confidence_tier": "deposited",
+  "field": "Computer Science",
+  "tags": [
+    "python",
+    "cpython",
+    "threading",
+    "gil",
+    "parallelism",
+    "performance"
+  ],
+  "source": {
+    "name": "Null Registry",
+    "record_id": "nr:sha256:9852c7ff537d31cbda1a9bebd590d419b6eec52fcbd59c756b5e3b0f09dbb6f1",
+    "url": "https://nullregistry.org/registry-index.json",
+    "licence": "CC0-1.0",
+    "retrieved": "2026-11-29",
+    "changes": "Rewritten into this format; summary sentence added by DeepFind.",
+    "original_labels": {
+      "failure.mode": "performance",
+      "transferability.scope": "environment_bound",
+      "confidence.level": "reproduced_once",
+      "verifications.confirmed": 0
+    }
+  },
+  "origin": "import",
+  "depositor": {
+    "kind": "import",
+    "name": "DeepFind"
+  },
+  "performed_by": "unknown",
+  "dates": {
+    "added": "2026-11-29"
+  },
+  "content_hash": "sha256:2dbbaa1effdb21569e63c7bd1637c3dba95007b575dbcfc6b1aa2793718e86a0"
+}

@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Negative Result Record 0.1: ID check, content hash and record validator.
+
+Usage:
+  python nrr.py validate FILE [FILE ...]   check records (exit 1 if any fails)
+  python nrr.py id-check DF000000000195    check one ID
+  python nrr.py id-make 1                  build the ID for a running number
+  python nrr.py hash FILE                  print the content hash of a record
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+import rfc8785
+from jsonschema import Draft202012Validator
+
+SCHEMA_PATH = Path(__file__).parent / "schema" / "negative-result-record-0.1.schema.json"
+ID_RE = re.compile(r"DF[0-9]{12}")
+URL_PREFIX = "https://deepfind.com/r/"
+
+# Fields that identify or track a record but are not part of what it says.
+NOT_HASHED = ("id", "url", "version", "status", "withdrawal_reason", "dates", "related", "content_hash")
+
+# How a stop reason decides whether the record counts against the claim.
+STOP_REASON_GROUP = {
+    "Negative": "yes",
+    "Safety and Side Effects": "yes",
+    "Business or Administrative": "no",
+    "Insufficient Enrolment": "no",
+    "Logistics or Resources": "no",
+    "Study Staff Moved": "no",
+    "Covid 19": "no",
+    "Another Study": "no",
+    "Regulatory": "no",
+    "Study Design": "no",
+    "Interim Analysis": "unclear",
+    "Insufficient Data": "unclear",
+    "Ethical Reason": "unclear",
+    "No Context": "unclear",
+    "Invalid Reason": "unclear",
+}
+
+
+def id_make(number: int) -> str:
+    """DF + 10-digit running number + 2 check digits (ISO 7064 MOD 97-10)."""
+    if not 0 < number < 10**10:
+        raise ValueError("running number must be between 1 and 9,999,999,999")
+    return f"DF{number:010d}{98 - (number * 100) % 97:02d}"
+
+
+def id_valid(df_id: str) -> bool:
+    return bool(ID_RE.fullmatch(df_id)) and int(df_id[2:]) % 97 == 1
+
+
+def content_hash(record: dict) -> str:
+    """SHA-256 over the canonical JSON (RFC 8785) of the record body."""
+    body = {k: v for k, v in record.items() if k not in NOT_HASHED}
+    return "sha256:" + hashlib.sha256(rfc8785.dumps(body)).hexdigest()
+
+
+def _schema() -> Draft202012Validator:
+    return Draft202012Validator(json.loads(SCHEMA_PATH.read_text(encoding="utf-8")))
+
+
+def validate(record: dict) -> tuple[list[str], list[str]]:
+    """Return (errors, warnings). A record is valid when errors is empty."""
+    errors, warnings = [], []
+    for e in sorted(_schema().iter_errors(record), key=lambda e: list(e.absolute_path)):
+        where = "/".join(str(p) for p in e.absolute_path) or "(record)"
+        errors.append(f"{where}: {e.message}")
+    if not isinstance(record, dict):
+        return errors, warnings
+
+    rid = record.get("id")
+    if isinstance(rid, str) and ID_RE.fullmatch(rid) and not id_valid(rid):
+        errors.append("id: check digits do not match (mistyped or invented ID)")
+    if isinstance(rid, str) and record.get("url") not in (None, URL_PREFIX + rid) and isinstance(record.get("url"), str):
+        errors.append("url: must be " + URL_PREFIX + rid)
+
+    reason = record.get("stop_reason")
+    counts = record.get("counts_against_claim")
+    if reason in STOP_REASON_GROUP and counts in ("yes", "no", "unclear") and STOP_REASON_GROUP[reason] != counts:
+        errors.append(
+            f"counts_against_claim: stop reason '{reason}' means '{STOP_REASON_GROUP[reason]}', record says '{counts}'"
+        )
+
+    stated = record.get("content_hash")
+    if isinstance(stated, str) and re.fullmatch(r"sha256:[0-9a-f]{64}", stated):
+        try:
+            if content_hash(record) != stated:
+                errors.append("content_hash: does not match the record body")
+        except Exception as exc:  # body cannot be canonicalised
+            errors.append(f"content_hash: cannot be computed ({exc})")
+
+    for rel in record.get("related") or []:
+        if isinstance(rel, dict) and isinstance(rel.get("id"), str) and ID_RE.fullmatch(rel["id"]):
+            if not id_valid(rel["id"]):
+                errors.append(f"related: {rel['id']} fails the ID check")
+            if rel["id"] == rid:
+                errors.append("related: a record cannot point at itself")
+
+    summary = record.get("summary")
+    if isinstance(summary, str):
+        if len(re.findall(r"[.!?]\s+[A-Z]", summary)) > 0:
+            warnings.append("summary: looks like more than one sentence")
+        if re.search(r"\b(is|was|proved|proven) (false|wrong|untrue|disproved|disproven)\b", summary, re.I):
+            warnings.append("summary: report what happened, not a verdict on the claim")
+    ts = (record.get("tested_on") or {}) if isinstance(record.get("tested_on"), dict) else {}
+    if ts.get("sample_size") is not None and not ts.get("sample_unit"):
+        warnings.append("tested_on: sample_size given without sample_unit")
+    return errors, warnings
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) < 2 or argv[0] not in ("validate", "id-check", "id-make", "hash"):
+        print(__doc__)
+        return 2
+    cmd, args = argv[0], argv[1:]
+    if cmd == "id-check":
+        ok = id_valid(args[0])
+        print(args[0], "valid" if ok else "NOT valid")
+        return 0 if ok else 1
+    if cmd == "id-make":
+        print(id_make(int(args[0])))
+        return 0
+    if cmd == "hash":
+        print(content_hash(json.loads(Path(args[0]).read_text(encoding="utf-8"))))
+        return 0
+    failed = 0
+    for name in args:
+        try:
+            record = json.loads(Path(name).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"FAIL {name}\n  cannot read: {exc}")
+            failed += 1
+            continue
+        errors, warnings = validate(record)
+        print(("FAIL " if errors else "ok   ") + name)
+        for line in errors:
+            print("  error:   " + line)
+        for line in warnings:
+            print("  warning: " + line)
+        failed += bool(errors)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

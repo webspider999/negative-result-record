@@ -1,0 +1,61 @@
+{
+  "format_version": "0.1",
+  "id": "DF000000000195",
+  "url": "https://deepfind.com/r/DF000000000195",
+  "version": 1,
+  "status": "active",
+  "summary": "The idea that verubecestat (12 or 40 mg a day) slows mild-to-moderate Alzheimer's disease got no support from a 1,958-patient phase 3 trial, which was halted early for futility (published, peer-reviewed).",
+  "claim": "Verubecestat slows cognitive and functional decline in mild-to-moderate Alzheimer's disease.",
+  "tested_on": {
+    "description": "Adults aged 55 to 85 with mild-to-moderate Alzheimer's disease",
+    "sample_size": 1958,
+    "sample_unit": "patients"
+  },
+  "method": {
+    "description": "Randomised, double-blind, placebo-controlled phase 3 trial over 78 weeks; 12 mg or 40 mg a day against placebo",
+    "design": "randomised controlled trial",
+    "preregistered": true
+  },
+  "outcome": {
+    "description": "Stopped early for futility, within 5 months of its scheduled end. No reduction in cognitive or functional decline; adverse events were more common on the drug."
+  },
+  "failure_type": "stopped_early",
+  "stop_reason": "Negative",
+  "counts_against_claim": "yes",
+  "transferability": {
+    "scope": "unknown",
+    "does_not_apply_when": null
+  },
+  "confidence_tier": "published",
+  "field": "Medicine",
+  "tags": [
+    "Alzheimer's disease",
+    "verubecestat",
+    "BACE1 inhibitor"
+  ],
+  "links": {
+    "registration": "https://clinicaltrials.gov/study/NCT01739348",
+    "report": "https://pubmed.ncbi.nlm.nih.gov/29719179/"
+  },
+  "source": {
+    "name": "ClinicalTrials.gov",
+    "record_id": "NCT01739348",
+    "url": "https://clinicaltrials.gov/study/NCT01739348",
+    "licence": "ClinicalTrials.gov terms and conditions",
+    "retrieved": "2026-11-29",
+    "changes": "Rewritten by hand into this format as a worked example; summary sentence and stop reason added by DeepFind.",
+    "original_labels": {
+      "overallStatus": "TERMINATED"
+    }
+  },
+  "origin": "import",
+  "depositor": {
+    "kind": "import",
+    "name": "DeepFind"
+  },
+  "performed_by": "humans",
+  "dates": {
+    "added": "2026-11-29"
+  },
+  "content_hash": "sha256:9a67c6822fc5f691229519624172846a4af50c2e5f3b3bc4156ff22a13514dc3"
+}

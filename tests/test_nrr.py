@@ -1,0 +1,179 @@
+import copy
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+import nrr  # noqa: E402
+
+EXAMPLES = sorted((ROOT / "examples").glob("*.json"))
+
+
+def load(name):
+    return json.loads((ROOT / "examples" / name).read_text(encoding="utf-8"))
+
+
+def rehash(r):
+    r["content_hash"] = nrr.content_hash(r)
+    return r
+
+
+def errors(r):
+    return nrr.validate(r)[0]
+
+
+def test_examples_are_valid():
+    assert len(EXAMPLES) >= 2
+    for path in EXAMPLES:
+        errs, warns = nrr.validate(json.loads(path.read_text(encoding="utf-8")))
+        assert errs == [], (path.name, errs)
+        assert warns == [], (path.name, warns)
+
+
+def test_id_make_and_check():
+    assert nrr.id_make(1) == "DF000000000195"
+    assert nrr.id_valid("DF000000000195")
+    assert not nrr.id_valid("DF000000000185")
+    assert not nrr.id_valid("df000000000195")
+    assert not nrr.id_valid("DF00000000195")
+
+
+def test_every_single_digit_error_is_caught():
+    good = nrr.id_make(4821973056)
+    digits = good[2:]
+    for pos in range(12):
+        for d in "0123456789":
+            if d != digits[pos]:
+                assert not nrr.id_valid("DF" + digits[:pos] + d + digits[pos + 1:])
+
+
+def test_every_neighbour_swap_is_caught():
+    for n in (1, 4821973056, 9081726354, 31757):
+        digits = nrr.id_make(n)[2:]
+        for pos in range(11):
+            if digits[pos] != digits[pos + 1]:
+                swapped = digits[:pos] + digits[pos + 1] + digits[pos] + digits[pos + 2:]
+                assert not nrr.id_valid("DF" + swapped)
+
+
+def test_invented_id_is_rejected():
+    r = load("stopped-trial.json")
+    r["id"] = "DF000000000196"
+    r["url"] = nrr.URL_PREFIX + r["id"]
+    assert any("check digits" in e for e in errors(r))
+
+
+def test_url_must_match_id():
+    r = load("stopped-trial.json")
+    r["url"] = "https://deepfind.com/r/DF000000000292"
+    assert any(e.startswith("url:") for e in errors(r))
+
+
+def test_missing_url_is_rejected():
+    r = load("stopped-trial.json")
+    del r["url"]
+    assert errors(r)
+
+
+def test_imported_record_needs_a_source_link():
+    r = load("stopped-trial.json")
+    del r["source"]["url"]
+    assert errors(rehash(r))
+
+
+def test_deposit_without_source_link_is_allowed_but_needs_depositor_id():
+    r = load("software-dead-end.json")
+    r["origin"] = "deposit"
+    del r["source"]["url"]
+    r["depositor"] = {"kind": "person", "name": "A Researcher"}
+    assert errors(rehash(copy.deepcopy(r)))
+    r["depositor"]["id"] = "https://orcid.org/0000-0002-1825-0097"
+    assert errors(rehash(r)) == []
+
+
+def test_stopped_study_needs_a_reason():
+    r = load("stopped-trial.json")
+    del r["stop_reason"]
+    assert errors(rehash(r))
+
+
+def test_stop_reason_only_on_stopped_studies():
+    r = load("software-dead-end.json")
+    r["stop_reason"] = "Negative"
+    assert errors(rehash(r))
+
+
+def test_studies_that_stopped_for_success_are_refused():
+    for reason in ("Success", "Endpoint Met"):
+        r = load("stopped-trial.json")
+        r["stop_reason"] = reason
+        assert errors(rehash(r))
+
+
+def test_business_stop_cannot_count_against_the_claim():
+    r = load("stopped-trial.json")
+    r["stop_reason"] = "Business or Administrative"
+    assert any("counts_against_claim" in e for e in errors(rehash(copy.deepcopy(r))))
+    r["counts_against_claim"] = "no"
+    assert errors(rehash(r)) == []
+
+
+def test_tampered_record_fails_the_hash():
+    r = load("stopped-trial.json")
+    r["tested_on"]["sample_size"] = 19580
+    assert any("content_hash" in e for e in errors(r))
+
+
+def test_hash_ignores_id_version_and_dates():
+    r = load("stopped-trial.json")
+    before = nrr.content_hash(r)
+    r["id"] = nrr.id_make(77)
+    r["url"] = nrr.URL_PREFIX + r["id"]
+    r["version"] = 2
+    r["dates"]["updated"] = "2027-01-01"
+    assert nrr.content_hash(r) == before
+    assert errors(r) == []
+
+
+def test_unknown_field_and_bad_values_are_rejected():
+    r = load("stopped-trial.json")
+    r["verdict"] = "false"
+    assert errors(rehash(r))
+    r = load("stopped-trial.json")
+    r["confidence_tier"] = "gold"
+    assert errors(rehash(r))
+    r = load("stopped-trial.json")
+    r["summary"] = "x" * 301
+    assert errors(rehash(r))
+
+
+def test_mined_record_needs_extraction_details():
+    r = load("stopped-trial.json")
+    r["origin"] = "mined"
+    assert errors(rehash(copy.deepcopy(r)))
+    r["extraction"] = {"model": "example-model", "prompt_version": "1", "evidence_location": "Results, paragraph 2"}
+    assert errors(rehash(r)) == []
+
+
+def test_withdrawn_record_needs_a_reason():
+    r = load("stopped-trial.json")
+    r["status"] = "withdrawn"
+    assert errors(r)
+    r["withdrawal_reason"] = "Duplicate of another record."
+    assert errors(r) == []
+
+
+def test_two_sentence_summary_gets_a_warning():
+    r = load("stopped-trial.json")
+    r["summary"] = "The trial was stopped early. Nothing else is known about it at all."
+    errs, warns = nrr.validate(rehash(r))
+    assert errs == [] and any("one sentence" in w for w in warns)
+
+
+def test_related_ids_are_checked():
+    r = load("stopped-trial.json")
+    r["related"] = [{"id": "DF000000000293", "relation": "same_claim"}]
+    assert any("related" in e for e in errors(r))
+    r["related"] = [{"id": "DF000000000292", "relation": "same_claim"}]
+    assert errors(r) == []
