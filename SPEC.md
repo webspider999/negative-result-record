@@ -51,9 +51,11 @@ Rules:
 | `method` | when known | How it was tested: `description`, `design`, `preregistered` |
 | `outcome` | always | What happened: `description`, plus numbers when known: `effect` (measure, value, interval low and high, interval level), `original_effect` for replications, `p_value` |
 | `failure_type` | always | One of seven kinds (list below) |
+| `failure_degree` | when known | How the result went against the claim: one of six degrees (list below) |
 | `stop_reasons` | stopped studies | Why a study was stopped: one or more categories (list below); a study can stop for several reasons |
 | `stop_reasons_by` | stopped studies | Who assigned the categories: `source`, `curated` (a person), or `model:` plus the model's name and version |
 | `counts_against_claim` | always | `yes`, `no` or `unclear`: was the claim really put to the test |
+| `advice` | when given | What to do instead: `recommended_action`, `recommended_alternative`, `risk`, and `by` (who gave it: `source`, `depositor`, `curated` or `model:` plus name and version) |
 | `transferability` | always | `scope` (list below) and `does_not_apply_when` (free text) |
 | `confidence_tier` | always | One of five tiers (list below); set by DeepFind, never by the depositor |
 | `field`, `tags`, `entities` | when known | Research field, free keywords, and named things with their standard IDs (drug, gene, condition, material, dataset, model) |
@@ -126,13 +128,30 @@ With several reasons: the record counts against the claim if any reason does; ot
 
 The tier says who stands behind a record. How strong the evidence is comes from the numbers (sample size, effect, interval). A published result from 12 people is still thin.
 
+### failure_degree
+
+From Hanchun Wang's negative-knowledge records (*Negative Knowledge as Failure-aware Shared Memory for AutoResearch*, ICML 2026 AI4Research Workshop, arXiv:2606.21024), used as they are so records can move between the two formats. Filled only when the source says so or a named party judged it.
+
+| Value | Meaning |
+|---|---|
+| `contradicted` | The result went against the claim |
+| `partial` | The claim held only in part (for example a mixed replication) |
+| `inconclusive` | The test could not tell either way |
+| `unstable` | The result did not hold steady across runs or settings |
+| `artifact_driven` | An earlier positive result turned out to come from an artifact |
+| `overclaimed` | The claim was broader than the evidence supported |
+
+### advice
+
+Advice is allowed when it says whose it is. `by` is `source` (the source's own words, for example a paper's "future studies should"), `depositor` (the person or agent who deposited the record), `curated` (a person at DeepFind) or `model:` plus the model's name and version. `recommended_action` and `risk` use Wang's vocabularies: actions `retry`, `change_method`, `narrow_claim`, `abandon_route`; risks `low_risk_omission`, `medium_risk_drift`, `high_risk_false_progress`. `recommended_alternative` is free text. `evidence_location` says where in the source the advice appears. DeepFind does not attach its own advice to imported records; advice drawn from many records belongs in search answers, citing every record it rests on.
+
 ### origin
 
 `import` (rewritten from a structured source), `mined` (pulled out of a paper by a model), `deposit` (entered by a person), `agent_log` (logged by an AI agent).
 
 ## Rules
 
-1. **Nothing is invented.** A field is filled only from the source. Unknown stays empty or `unknown`. For mined records every filled field must trace back to a located passage in the paper.
+1. **Nothing unsourced.** Every value either comes from the source or is labelled with who produced it (the source, the depositor, a person at DeepFind, or a named model and version). Unknown stays empty or `unknown`; an unlabelled guess is never presented as fact. For mined records every filled field must trace back to a located passage in the paper.
 2. **One sentence first.** The `summary` is the first line of every page and every text file.
 3. **Report what happened, not a verdict.** A record never says a claim is false. One failed attempt does not settle a question.
 4. **Nobody grades their own record.** DeepFind sets the tier from evidence; a depositor cannot raise it.
@@ -305,7 +324,7 @@ A software dead end from Null Registry (records there are CC0):
 ## What v0.1 leaves out
 
 - **Bulk screening rows.** The millions of inactive compound and target pairs in NegBioDB and Nullary enter as dataset-level pointers until a later version. NegBioDB's share-alike terms (CC BY-SA 4.0) would also rule out publishing its rows as CC BY records.
-- **Mixed replication outcomes.** Skipped and logged, not forced into a failure type.
+- **Mixed replication outcomes.** Can now be written with `failure_degree: partial`; how they map is decided with the FORRT mapper (Day 5).
 - **Signatures.** Null Registry signs records with Ed25519 keys; v0.1 uses a content hash only.
 - **Search-engine markup** (JSON-LD, schema.org). Comes with the record page template.
 
@@ -326,4 +345,5 @@ A software dead end from Null Registry (records there are CC0):
 - Verubecestat trial: https://pubmed.ncbi.nlm.nih.gov/29719179/, https://pmc.ncbi.nlm.nih.gov/articles/PMC6776074 and https://clinicaltrials.gov/study/NCT01739348
 - WASTE: https://wastejournal.org/
 - nullspace: https://github.com/alexa-loste/nullspace
-- Null-result schema proposal ("Dead Science Walking"): https://arxiv.org/abs/2606.04220
+- Closest related system, typed negative-knowledge records for AI research agents (source of `failure_degree` and the `advice` vocabularies): Hanchun Wang, *Negative Knowledge as Failure-aware Shared Memory for AutoResearch*, https://arxiv.org/abs/2606.21024, code https://github.com/hch-wang/Negative_Knowledge
+- Argument for null-result databases as AI training infrastructure (no schema): Kargi Chauhan, *Dead Science Walking: Publication Bias and the AI Scientist Pipeline*, https://arxiv.org/abs/2606.04220

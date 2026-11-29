@@ -100,6 +100,28 @@
       "pattern": "^(source|curated|model:\\S+)$"
     },
     "counts_against_claim": { "enum": ["yes", "no", "unclear"] },
+    "failure_degree": {
+      "description": "How the result went against the claim, from Hanchun Wang's negative-knowledge vocabulary (arXiv:2606.21024). Filled only when the source says so or a named party judged it; never guessed.",
+      "enum": ["contradicted", "partial", "inconclusive", "unstable", "artifact_driven", "overclaimed"]
+    },
+    "advice": {
+      "description": "What to do instead, always labelled with who gave it. Action and risk use Hanchun Wang's vocabularies (arXiv:2606.21024).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["by"],
+      "anyOf": [{ "required": ["recommended_action"] }, { "required": ["recommended_alternative"] }],
+      "properties": {
+        "recommended_action": { "enum": ["retry", "change_method", "narrow_claim", "abandon_route"] },
+        "recommended_alternative": { "type": "string", "minLength": 1 },
+        "risk": { "enum": ["low_risk_omission", "medium_risk_drift", "high_risk_false_progress"] },
+        "by": {
+          "description": "'source' (the source's own words), 'depositor' (the person or agent who deposited the record), 'curated' (a person at DeepFind), or 'model:' plus the model's name and version.",
+          "type": "string",
+          "pattern": "^(source|depositor|curated|model:\\S+)$"
+        },
+        "evidence_location": { "type": ["string", "null"] }
+      }
+    },
     "transferability": {
       "type": "object",
       "additionalProperties": false,

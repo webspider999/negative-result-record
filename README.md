@@ -42,7 +42,7 @@ The validator checks a record against the schema and then checks what a schema c
 
 ## Five rules behind the format
 
-1. **Nothing is invented.** A field is filled only from the source. Unknown stays unknown.
+1. **Nothing unsourced.** Every value comes from the source or says who produced it (the source, the depositor, a person, or a named model). Unknown stays unknown; a guess is never passed off as fact.
 2. **One sentence first.**
 3. **Report what happened, not a verdict.** One failed attempt does not settle a question.
 4. **Nobody grades their own record.** The confidence tier is set from evidence, not by the depositor.

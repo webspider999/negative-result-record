@@ -1,0 +1,25 @@
+# Changelog
+
+Format 0.1 is a draft until the Day 7 review; changes before then are logged here.
+
+## 2026-11-29
+
+### Rule 1 restated, `failure_degree` and `advice` added
+- **Rule 1 is now "Nothing unsourced."** Every value comes from the source or is labelled with who produced it (the source, the depositor, a person at DeepFind, or a named model and version). An unlabelled guess is never presented as fact. Replaces "Nothing is invented", which said the same about sources but left no labelled place for judgements and advice.
+- **New optional `failure_degree`**: `contradicted`, `partial`, `inconclusive`, `unstable`, `artifact_driven`, `overclaimed`, from Hanchun Wang's negative-knowledge records (arXiv:2606.21024). It gives mixed replication results a place.
+- **New optional `advice`**: `recommended_action` (`retry`, `change_method`, `narrow_claim`, `abandon_route`), `recommended_alternative`, `risk` (`low_risk_omission`, `medium_risk_drift`, `high_risk_false_progress`), `evidence_location`, and the required `by` (`source`, `depositor`, `curated`, `model:<name>@<version>`). Vocabularies from Wang.
+- **Source list corrected.** "Dead Science Walking" (Kargi Chauhan, arXiv:2606.04220) had been listed as a null-result schema proposal; it argues for null-result databases but defines no schema. Wang's paper is the one with a schema and is now listed.
+
+### Several stop reasons; who assigned them; draft IDs (commit 3c253bb)
+- `stop_reason` became `stop_reasons` (one or more categories), because the Open Targets classifier is multi-label. A record counts against the claim if any reason does, else unclear if any is unclear, else not.
+- New `stop_reasons_by`: `source`, `curated` or `model:<name>@<version>`.
+- Running numbers from 9,000,000,000 up (`DF9…`) are reserved for drafts and tests and never issued.
+- The stopped-trial example now has `stop_reasons: ["Negative"]`, `stop_reasons_by: "curated"`; its content hash changed.
+
+### Records are CC BY 4.0 (commit f03be9c)
+- New required `record_licence` (`CC-BY-4.0`): covers what DeepFind adds; a source's content stays under `source.licence`. Credit is the record's ID and address.
+- The validator refuses records whose source terms are share-alike, non-commercial or no-derivatives.
+- Format, schema and code stay CC0.
+
+### First publication (commits 95ef59d, 6ed1c90)
+- SPEC, JSON Schema, validator (`nrr.py`), two example records, tests and CI.

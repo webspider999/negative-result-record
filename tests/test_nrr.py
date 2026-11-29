@@ -149,6 +149,30 @@ def test_several_stop_reasons_combine():
         assert errors(rehash(r)) == [], reasons
 
 
+def test_failure_degree_uses_wangs_vocabulary():
+    for degree in ("contradicted", "partial", "inconclusive", "unstable", "artifact_driven", "overclaimed"):
+        r = load("software-dead-end.json")
+        r["failure_degree"] = degree
+        assert errors(rehash(r)) == [], degree
+    r = load("software-dead-end.json")
+    r["failure_degree"] = "mostly failed"
+    assert errors(rehash(r))
+
+
+def test_advice_must_say_who_gave_it():
+    r = load("software-dead-end.json")
+    r["advice"] = {"recommended_action": "change_method",
+                   "recommended_alternative": "Use processes instead of threads for CPU-bound work.",
+                   "risk": "high_risk_false_progress", "by": "depositor"}
+    assert errors(rehash(copy.deepcopy(r))) == []
+    del r["advice"]["by"]
+    assert errors(rehash(copy.deepcopy(r)))
+    r["advice"]["by"] = "DeepFind thinks so"
+    assert errors(rehash(copy.deepcopy(r)))
+    r["advice"] = {"risk": "low_risk_omission", "by": "source"}  # advice with nothing to do
+    assert errors(rehash(r))
+
+
 def test_draft_ids_are_reserved():
     assert nrr.is_draft_id(nrr.id_make(9_000_000_001))
     assert not nrr.is_draft_id(nrr.id_make(1))
