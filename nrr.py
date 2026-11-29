@@ -51,12 +51,19 @@ STOP_REASON_GROUP = {
 }
 
 
+# Categories that say nothing about why a study stopped. Beside a real reason they add nothing,
+# so they are ignored there; on their own they leave the record unclear.
+EMPTY_STOP_REASONS = {"Invalid Reason", "No Context"}
+
+
 def counts_from_stop_reasons(reasons: list) -> str | None:
     """A study that stopped for several reasons counts against the claim if any reason does;
-    otherwise it is unclear if any reason is unclear; otherwise it does not count."""
-    groups = {STOP_REASON_GROUP.get(r) for r in reasons}
-    if not reasons or None in groups:
+    otherwise it is unclear if any reason is unclear; otherwise it does not count.
+    Invalid Reason and No Context are ignored when another reason is present."""
+    if not reasons or any(r not in STOP_REASON_GROUP for r in reasons):
         return None
+    real = [r for r in reasons if r not in EMPTY_STOP_REASONS]
+    groups = {STOP_REASON_GROUP[r] for r in (real or reasons)}
     if "yes" in groups:
         return "yes"
     if "unclear" in groups:

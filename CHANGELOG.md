@@ -4,6 +4,10 @@ Format 0.1 is a draft until the Day 7 review; changes before then are logged her
 
 ## 2026-11-29
 
+### Empty stop reasons beside a real one are ignored; the classifier's accuracy figure described for what it is
+- `counts_from_stop_reasons`: Invalid Reason and No Context are ignored when another reason is present. Before, "Insufficient Enrolment" + "Invalid Reason" gave `unclear`; it now gives `no`. On their own they still give `unclear`. Found in the ClinicalTrials.gov full run: 9 records such as NCT00000270 "Study never opened; never enrolled participants". Tests added.
+- SPEC: the Open Targets model card's 0.976 is a per-label "accuracy thresh" that a model predicting nothing would score about 0.94 on; it was presented as validation accuracy. Added what the full run showed: the model never assigns Success, Endpoint Met, Interim Analysis, Insufficient Data or Ethical Reason.
+
 ### Source mapping table brought in line with the ClinicalTrials.gov mapper (0.2)
 - `claim`: built from the intervention under test, taken from the registry's arm types; a control is never named as the treatment.
 - `confidence_tier`: `registry`; `published` only once a linked paper is checked to report this trial's result. The registry's own result links had pointed to papers older than the trial, so they are kept in `original_labels` and not trusted on their own.

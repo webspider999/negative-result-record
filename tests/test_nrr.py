@@ -140,6 +140,10 @@ def test_several_stop_reasons_combine():
         (["Business or Administrative", "Safety and Side Effects"], "yes"),
         (["Insufficient Enrolment", "Interim Analysis"], "unclear"),
         (["Business or Administrative", "Logistics or Resources"], "no"),
+        (["Insufficient Enrolment", "Invalid Reason"], "no"),        # an empty reason beside a real one adds nothing
+        (["No Context", "Negative"], "yes"),
+        (["Invalid Reason", "No Context"], "unclear"),             # on their own they leave it unclear
+        (["Invalid Reason"], "unclear"),
     ]
     for reasons, counts in cases:
         assert nrr.counts_from_stop_reasons(reasons) == counts
