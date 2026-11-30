@@ -114,12 +114,14 @@ With several reasons: the record counts against the claim if any reason does; ot
 
 | Value | Meaning | Null Registry equivalent |
 |---|---|---|
-| `broad` | Failed across several independent settings; expect it to fail elsewhere | `universal` |
+| `broad` | Not tied to one setup: expected to fail elsewhere too | `universal` |
 | `setup_bound` | Tied to this setup: dose, model, protocol, equipment, software environment | `environment_bound` |
 | `sample_bound` | Tied to this sample, population or dataset | `data_bound` |
 | `unknown` | Not stated | `unknown` |
 
 `does_not_apply_when` holds the depositor's own view of where the failure would not carry over.
+
+The scope is the judgment of the source or the depositor, never DeepFind's, and never evidence by itself: a `broad` record from one deposit has still been checked by nobody else. How far a record has been checked is what `confidence_tier` says.
 
 ### confidence_tier, lowest to highest
 
@@ -169,26 +171,28 @@ Advice is allowed when it says whose it is. Inside a record, `by` is `source` (t
 |---|---|---|---|
 | `claim` | Built from the intervention under test (from the registry's arm types; a control is never named as the treatment), condition and primary outcome | FReD's description of the effect when it is a statement; when it only names the effect, "The original finding holds: <FReD's words>" | `problem.statement` + `approach.summary` |
 | `tested_on` | Conditions, enrolment count | The replication's sample in its critical test (`n_r`) | `environment.description` |
-| `method` | Phase and study design | Replication or reproduction | `approach.detail` |
+| `method` | Phase and study design | Replication or reproduction | `approach.detail`; `approach.summary` when the record has no detail |
 | `outcome` | Overall status + `whyStopped` text; posted results where they exist | The outcome as the replication's authors report it (`reported_success`), their own words when FReD took them from the report; effect sizes and an exact p-value when FReD holds plain numbers | `failure.point`, `failure.evidence` |
 | `failure_type` | `stopped_early` | `failed_replication` or `failed_reproduction` | `method_dead_end` |
 | `stop_reasons` | Open Targets classifier run on `whyStopped`; `stop_reasons_by` names the model | none | none |
 | `counts_against_claim` | From the stop-reason table above | `yes` for failed and mixed; mixed also gets `failure_degree: partial`, judged by `source`; successful, flawed, descriptive-only and uninformative replications are not taken in | `yes` |
-| `transferability.scope` | `unknown` unless stated | `unknown` unless stated | Mapped from `transferability.scope` |
-| `confidence_tier` | `registry`; `published` only once a linked paper is checked to report this trial's result (the registry's own result links are kept in `original_labels`, not trusted on their own) | `published` when the replication appeared in a journal; `registry` when it is a preprint, a report or a thesis | `deposited`; `reproduced` only with a confirmed outside verification |
+| `transferability.scope` | `unknown` unless stated | `unknown` unless stated | Mapped from `transferability.scope`; `transferability.notes` goes to `does_not_apply_when` |
+| `confidence_tier` | `registry`; `published` only once a linked paper is checked to report this trial's result (the registry's own result links are kept in `original_labels`, not trusted on their own) | `published` when the replication appeared in a journal; `registry` when it is a preprint, a report or a thesis | `deposited`; `reproduced` only with a signed verification record that confirms it, by someone other than the author. The author's own `confidence.level` is kept in `original_labels` and not used |
 | `source.licence` | ClinicalTrials.gov terms | CC BY 4.0 | CC0 |
+| `performed_by` | `humans` | `humans` | From `provenance.author.type` (`agent`, `human`, `mixed`) |
+| `dates.result` | The actual completion date (never an anticipated one) | Year of the replication | Not filled: the registry's `created` is when the record was written, not when the failure happened |
 
 Facts checked on 2026-11-29:
 
 - **ClinicalTrials.gov.** The reason field is `protocolSection.statusModule.whyStopped`; the stopped statuses are TERMINATED, WITHDRAWN and SUSPENDED. Its terms ask for attribution, a visible processing date and a description of any changes, forbid claiming ownership of the database, and warn that some data may carry third-party copyright (wording from the classic site's terms page).
 - **Open Targets stop reasons.** A classifier with 17 categories, fine-tuned on 3,747 hand-labelled reasons and used to classify 28,842 stopped trials. The model and its training set are on Hugging Face under Apache-2.0. Its model card reports only an "accuracy thresh" of 0.976: a per-label score over all 17 labels, which a model predicting no label at all would already reach about 0.94 on, so it says little about quality. In that work, 12.7% of the trials had stopped for safety or efficacy reasons. Checked on DeepFind's full run of 51,902 trials (29 Nov 2026): the model never gives Success, Endpoint Met, Interim Analysis, Insufficient Data or Ethical Reason a score above 0.13, so a classifier label alone must never decide that a record counts against its claim.
 - **FLoRA.** Zenodo record 24477135, version 2026.11.2 (23 Nov 2026), CC BY 4.0, files `flora.csv` and `CODEBOOK.md`. 2,884 records: 2,659 replications and 225 reproductions. Each row pairs one original study with one replication or reproduction report. Replications are coded Successful, Failed or Mixed from the report authors' own conclusions. Effect sizes, sample sizes, p-values and intervals live in the companion FReD database (OSF project, CC BY 4.0). FORRT's own warning applies: a Failed label does not say why it failed.
-- **Null Registry.** Schema NRS-0.1. Records are CC0; spec and code are Apache-2.0. 31 records in the public index. IDs are content hashes; records are never edited, only superseded; authors cannot raise their own confidence level; signatures use Ed25519.
+- **Null Registry.** Schema NRS-0.1. Records are CC0; spec and code are Apache-2.0. IDs are content hashes; records are never edited, only superseded or, for secrets, personal data or harmful payloads, tombstoned; authors cannot raise their own confidence level; signatures use Ed25519. Checked again on 2026-11-30: the full records live in the Git repository the site links to (github.com/therealcodyinman/nullregistry, `registry/records/<hh>/<hash>.json`, 31 records at commit 22f7eca9de4f, 10 Aug 2026); the public index carries only a summary of each, without environment, evidence, provenance or date. All 31 hashes and signatures check. Every record is authored `mixed` ("claude … + human executor"), most cite vendor documentation or textbook results as their evidence, none has a verification record, and 29 set their own confidence to `reproduced_once`. The site's robots.txt carries Cloudflare's managed content signals (`search=yes, ai-train=no, use=reference`) beside the operator's own line welcoming all crawlers and AI agents; the records themselves are under CC0 in the repository.
 - **Not in the first three.** WASTE lists eight submission types and 21,778 indexed failures across 8 sources and 13 disciplines, with no API or bulk download yet and no stated licence for the indexed records. The nullspace README defines no schema and states no licence.
 
 ## Worked examples
 
-Both are real cases rewritten by hand. The IDs are examples, not issued.
+Both are real cases. The first was rewritten by hand; the second is what the Null Registry mapper makes of that registry record. The IDs are examples, not issued.
 
 A stopped drug trial (facts from the published trial report and the registry entry):
 
@@ -270,22 +274,22 @@ A software dead end from Null Registry (records there are CC0):
   "version": 1,
   "status": "active",
   "record_licence": "CC-BY-4.0",
-  "summary": "Splitting a CPU-bound pure-Python job across CPython threads did not give the expected speed-up, because the Global Interpreter Lock runs one thread at a time (one deposit in Null Registry, tied to that setup).",
-  "claim": "Running a CPU-bound pure-Python workload on several CPython threads gives near-linear speed-up.",
+  "summary": "Trying to use CPython threads to parallelize a CPU-bound workload for a wall-clock speedup: it fell short on performance (one Null Registry deposit, not yet checked by anyone else).",
+  "claim": "This approach reaches the goal. Goal: Use CPython threads to parallelize a CPU-bound workload for a wall-clock speedup. Approach: Split a pure-Python CPU-bound computation across threading.Thread workers expecting near-linear scaling.",
   "tested_on": {
-    "description": "CPython with the Global Interpreter Lock"
+    "description": "CPython with the GIL enabled (all standard builds through 3.12; free-threaded builds are opt-in and experimental)."
   },
   "method": {
-    "description": "Split pure-Python computation across threads"
+    "description": "Split a pure-Python CPU-bound computation across threading.Thread workers expecting near-linear scaling."
   },
   "outcome": {
-    "description": "No near-linear scaling: only one thread runs Python bytecode at a time."
+    "description": "The Global Interpreter Lock allows only one thread to execute Python bytecode at a time; threaded CPU-bound code runs at or below single-thread speed. Evidence in the record: CPython documentation (threading module) states threads are best for I/O-bound work and that CPU-bound parallelism requires multiprocessing or C extensions that release the GIL."
   },
   "failure_type": "method_dead_end",
   "counts_against_claim": "yes",
   "transferability": {
     "scope": "setup_bound",
-    "does_not_apply_when": null
+    "does_not_apply_when": "Does not transfer to multiprocessing, NumPy/C extensions releasing the GIL, PyPy-STM, or CPython free-threaded builds. Fully applies to standard CPython pure-Python workloads."
   },
   "confidence_tier": "deposited",
   "field": "Computer Science",
@@ -300,15 +304,20 @@ A software dead end from Null Registry (records there are CC0):
   "source": {
     "name": "Null Registry",
     "record_id": "nr:sha256:9852c7ff537d31cbda1a9bebd590d419b6eec52fcbd59c756b5e3b0f09dbb6f1",
-    "url": "https://nullregistry.org/registry-index.json",
+    "url": "https://github.com/therealcodyinman/nullregistry/blob/22f7eca9de4f590f4a1043dc768f029ffc59b075/registry/records/98/9852c7ff537d31cbda1a9bebd590d419b6eec52fcbd59c756b5e3b0f09dbb6f1.json",
     "licence": "CC0-1.0",
-    "retrieved": "2026-11-29",
-    "changes": "Rewritten into this format; summary sentence added by DeepFind.",
+    "retrieved": "2026-11-30",
+    "changes": "Rewritten into this format from the signed record file at commit 22f7eca9de4f (its content hash and Ed25519 signature were checked). Claim built by DeepFind from problem.statement and approach.summary; summary sentence written by DeepFind from the record's own fields. Outcome is failure.point and failure.evidence; method is approach.summary (the record has no approach.detail). transferability.scope renamed (universal to broad, environment_bound to setup_bound, data_bound to sample_bound); transferability.notes kept as where it does not apply. The author's own confidence level is kept below and not used: DeepFind sets the tier from verification records.",
     "original_labels": {
+      "problem.fingerprint.domain": "software",
       "failure.mode": "performance",
       "transferability.scope": "environment_bound",
       "confidence.level": "reproduced_once",
-      "verifications.confirmed": 0
+      "confidence.notes": "Extensively documented upstream; trivially reproducible.",
+      "provenance.author.type": "mixed",
+      "provenance.author.model": "claude (nullregistry architect) + human executor",
+      "provenance.author.identity": "ed25519:MCowBQYDK2VwAyEAg0WsJDIOYpSCctFHbgkNye12oKMJt2VucHXc9WthuZM",
+      "created": "2026-08-06T18:30:00Z"
     }
   },
   "origin": "import",
@@ -316,11 +325,11 @@ A software dead end from Null Registry (records there are CC0):
     "kind": "import",
     "name": "DeepFind"
   },
-  "performed_by": "unknown",
+  "performed_by": "mixed",
   "dates": {
-    "added": "2026-11-29"
+    "added": "2026-11-30"
   },
-  "content_hash": "sha256:2dbbaa1effdb21569e63c7bd1637c3dba95007b575dbcfc6b1aa2793718e86a0"
+  "content_hash": "sha256:3483735880fa23d200d9f25a77f3483b524bbf15efb5cfede15c7d4639f0baaf"
 }
 ```
 
@@ -328,7 +337,7 @@ A software dead end from Null Registry (records there are CC0):
 
 - **Bulk screening rows.** The millions of inactive compound and target pairs in NegBioDB and Nullary enter as dataset-level pointers until a later version. NegBioDB's share-alike terms (CC BY-SA 4.0) would also rule out publishing its rows as CC BY records.
 - **Mixed replication outcomes** are written as counting against the claim with `failure_degree: partial`, judged by the source (FORRT mapper, Day 5).
-- **Signatures.** Null Registry signs records with Ed25519 keys; v0.1 uses a content hash only.
+- **Signatures.** DeepFind's own records carry a content hash only. The Null Registry mapper checks each source record's Ed25519 signature before taking it in.
 - **Search-engine markup** (JSON-LD, schema.org). Comes with the record page template.
 
 ## Open points
@@ -339,7 +348,7 @@ A software dead end from Null Registry (records there are CC0):
 
 ## Sources checked
 
-- Null Registry spec and index: https://nullregistry.org/SPEC.md and https://nullregistry.org/registry-index.json
+- Null Registry spec, index and records: https://nullregistry.org/SPEC.md, https://nullregistry.org/registry-index.json and https://github.com/therealcodyinman/nullregistry
 - FLoRA dataset: https://zenodo.org/records/24477135 and https://forrt.org/replication-hub/flora/
 - FReD: https://osf.io/9r62x and https://forrt.org/fred/reference/code_replication_outcomes.html
 - ClinicalTrials.gov terms: https://classic.clinicaltrials.gov/ct2/about-site/terms-conditions

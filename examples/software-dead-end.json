@@ -5,22 +5,22 @@
   "version": 1,
   "status": "active",
   "record_licence": "CC-BY-4.0",
-  "summary": "Splitting a CPU-bound pure-Python job across CPython threads did not give the expected speed-up, because the Global Interpreter Lock runs one thread at a time (one deposit in Null Registry, tied to that setup).",
-  "claim": "Running a CPU-bound pure-Python workload on several CPython threads gives near-linear speed-up.",
+  "summary": "Trying to use CPython threads to parallelize a CPU-bound workload for a wall-clock speedup: it fell short on performance (one Null Registry deposit, not yet checked by anyone else).",
+  "claim": "This approach reaches the goal. Goal: Use CPython threads to parallelize a CPU-bound workload for a wall-clock speedup. Approach: Split a pure-Python CPU-bound computation across threading.Thread workers expecting near-linear scaling.",
   "tested_on": {
-    "description": "CPython with the Global Interpreter Lock"
+    "description": "CPython with the GIL enabled (all standard builds through 3.12; free-threaded builds are opt-in and experimental)."
   },
   "method": {
-    "description": "Split pure-Python computation across threads"
+    "description": "Split a pure-Python CPU-bound computation across threading.Thread workers expecting near-linear scaling."
   },
   "outcome": {
-    "description": "No near-linear scaling: only one thread runs Python bytecode at a time."
+    "description": "The Global Interpreter Lock allows only one thread to execute Python bytecode at a time; threaded CPU-bound code runs at or below single-thread speed. Evidence in the record: CPython documentation (threading module) states threads are best for I/O-bound work and that CPU-bound parallelism requires multiprocessing or C extensions that release the GIL."
   },
   "failure_type": "method_dead_end",
   "counts_against_claim": "yes",
   "transferability": {
     "scope": "setup_bound",
-    "does_not_apply_when": null
+    "does_not_apply_when": "Does not transfer to multiprocessing, NumPy/C extensions releasing the GIL, PyPy-STM, or CPython free-threaded builds. Fully applies to standard CPython pure-Python workloads."
   },
   "confidence_tier": "deposited",
   "field": "Computer Science",
@@ -35,15 +35,20 @@
   "source": {
     "name": "Null Registry",
     "record_id": "nr:sha256:9852c7ff537d31cbda1a9bebd590d419b6eec52fcbd59c756b5e3b0f09dbb6f1",
-    "url": "https://nullregistry.org/registry-index.json",
+    "url": "https://github.com/therealcodyinman/nullregistry/blob/22f7eca9de4f590f4a1043dc768f029ffc59b075/registry/records/98/9852c7ff537d31cbda1a9bebd590d419b6eec52fcbd59c756b5e3b0f09dbb6f1.json",
     "licence": "CC0-1.0",
-    "retrieved": "2026-11-29",
-    "changes": "Rewritten into this format; summary sentence added by DeepFind.",
+    "retrieved": "2026-11-30",
+    "changes": "Rewritten into this format from the signed record file at commit 22f7eca9de4f (its content hash and Ed25519 signature were checked). Claim built by DeepFind from problem.statement and approach.summary; summary sentence written by DeepFind from the record's own fields. Outcome is failure.point and failure.evidence; method is approach.summary (the record has no approach.detail). transferability.scope renamed (universal to broad, environment_bound to setup_bound, data_bound to sample_bound); transferability.notes kept as where it does not apply. The author's own confidence level is kept below and not used: DeepFind sets the tier from verification records.",
     "original_labels": {
+      "problem.fingerprint.domain": "software",
       "failure.mode": "performance",
       "transferability.scope": "environment_bound",
       "confidence.level": "reproduced_once",
-      "verifications.confirmed": 0
+      "confidence.notes": "Extensively documented upstream; trivially reproducible.",
+      "provenance.author.type": "mixed",
+      "provenance.author.model": "claude (nullregistry architect) + human executor",
+      "provenance.author.identity": "ed25519:MCowBQYDK2VwAyEAg0WsJDIOYpSCctFHbgkNye12oKMJt2VucHXc9WthuZM",
+      "created": "2026-08-06T18:30:00Z"
     }
   },
   "origin": "import",
@@ -51,9 +56,9 @@
     "kind": "import",
     "name": "DeepFind"
   },
-  "performed_by": "unknown",
+  "performed_by": "mixed",
   "dates": {
-    "added": "2026-11-29"
+    "added": "2026-11-30"
   },
-  "content_hash": "sha256:2dbbaa1effdb21569e63c7bd1637c3dba95007b575dbcfc6b1aa2793718e86a0"
+  "content_hash": "sha256:3483735880fa23d200d9f25a77f3483b524bbf15efb5cfede15c7d4639f0baaf"
 }

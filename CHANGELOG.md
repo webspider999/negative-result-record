@@ -4,6 +4,14 @@ Format 0.1 is a draft until the Day 7 review; changes before then are logged her
 
 ## 2026-11-30
 
+### Null Registry mapping settled with the Null Registry mapper (Day 6)
+- **`broad` no longer claims evidence.** It meant "failed across several independent settings". Null Registry's `universal`, which maps to it, is the author's judgment with no verification behind it (none of the 31 records has one). Now: "not tied to one setup: expected to fail elsewhere too", and the SPEC says scope is always the source's or depositor's judgment; how far a record has been checked is the tier's job.
+- **Source table:** `method` is `approach.detail`, or `approach.summary` when a record has no detail (28 of 31); `transferability.notes` goes to `does_not_apply_when`; `performed_by` comes from `provenance.author.type`; `dates.result` stays empty because the registry's `created` is when the record was written (its DECISIONS.md, item 8); `reproduced` needs a signed verification by someone other than the author; the author's own `confidence.level` is kept in `original_labels` and not used.
+- **Null Registry facts** rechecked: the full records are in the registry's Git repository (the public index carries a summary only); all 31 hashes and signatures check; every record is authored `mixed`; most cite documentation or textbook results; 29 set their own confidence to `reproduced_once`; the site's robots.txt carries Cloudflare's managed `ai-train=no` signal beside the operator's welcome to AI agents, while the records are CC0 in the repository.
+- **Worked example fixed.** The software dead end had `does_not_apply_when: null` although the source says where the failure does not carry over (multiprocessing, extensions that release the GIL, free-threaded builds); it also gave `performed_by: unknown` and a `tested_on` written by hand. It is now the mapper's own output for that record, with an example ID.
+- No change to the schema or the validator.
+
+
 ### FORRT mapping settled with the first FORRT mapper (Day 5)
 - Source table: the claim is FReD's description of the effect when it is a statement, otherwise "The original finding holds: <FReD's words>"; `tested_on` is the replication's sample in its critical test; the outcome is what the replication's authors report, in their words only when FReD took them from the report.
 - `counts_against_claim`: `yes` for failed and for mixed; mixed also carries `failure_degree: partial`, judged by `source`. Successful, flawed, descriptive-only and uninformative replications are not taken in.
