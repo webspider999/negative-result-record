@@ -4,6 +4,12 @@ Format 0.1 is a draft until the Day 7 review; changes before then are logged her
 
 ## 2026-11-30
 
+### FORRT mapping settled with the first FORRT mapper (Day 5)
+- Source table: the claim is FReD's description of the effect when it is a statement, otherwise "The original finding holds: <FReD's words>"; `tested_on` is the replication's sample in its critical test; the outcome is what the replication's authors report, in their words only when FReD took them from the report.
+- `counts_against_claim`: `yes` for failed and for mixed; mixed also carries `failure_degree: partial`, judged by `source`. Successful, flawed, descriptive-only and uninformative replications are not taken in.
+- `confidence_tier`: `published` only when the replication appeared in a journal; a preprint, report or thesis is `registry`. The table had said `published` for every FORRT record.
+- No change to the schema, the validator or the examples.
+
 ### `counts_against_claim` says what it can know
 Found when the search front door prototype was checked against the Day 4 run (`claude/prototype-check-2026-11-30.md` in the DeepFind project).
 - **`no` no longer says the claim went untested.** It meant "the attempt ended without testing the claim". A stop for money or recruitment says only that the stop does not bear on whether the claim holds: of the 30,947 trials in the ClinicalTrials.gov run that count `no`, 20,940 were terminated after starting and 8,350 had posted results. Now: "ended for a reason that does not bear on whether the claim holds".

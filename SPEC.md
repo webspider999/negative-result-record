@@ -167,15 +167,15 @@ Advice is allowed when it says whose it is. Inside a record, `by` is `source` (t
 
 | Our field | ClinicalTrials.gov (stopped trials) | FORRT: FLoRA, numbers from FReD | Null Registry (NRS-0.1) |
 |---|---|---|---|
-| `claim` | Built from the intervention under test (from the registry's arm types; a control is never named as the treatment), condition and primary outcome | The original study's finding | `problem.statement` + `approach.summary` |
-| `tested_on` | Conditions, enrolment count | Replication sample (`N (Rep)` in FReD) | `environment.description` |
+| `claim` | Built from the intervention under test (from the registry's arm types; a control is never named as the treatment), condition and primary outcome | FReD's description of the effect when it is a statement; when it only names the effect, "The original finding holds: <FReD's words>" | `problem.statement` + `approach.summary` |
+| `tested_on` | Conditions, enrolment count | The replication's sample in its critical test (`n_r`) | `environment.description` |
 | `method` | Phase and study design | Replication or reproduction | `approach.detail` |
-| `outcome` | Overall status + `whyStopped` text; posted results where they exist | Outcome label; `es_o`, `es_r`, `ci.lower_r`, `ci.upper_r`, `p_value_r` from FReD | `failure.point`, `failure.evidence` |
+| `outcome` | Overall status + `whyStopped` text; posted results where they exist | The outcome as the replication's authors report it (`reported_success`), their own words when FReD took them from the report; effect sizes and an exact p-value when FReD holds plain numbers | `failure.point`, `failure.evidence` |
 | `failure_type` | `stopped_early` | `failed_replication` or `failed_reproduction` | `method_dead_end` |
 | `stop_reasons` | Open Targets classifier run on `whyStopped`; `stop_reasons_by` names the model | none | none |
-| `counts_against_claim` | From the stop-reason table above | `yes` for Failed | `yes` |
+| `counts_against_claim` | From the stop-reason table above | `yes` for failed and mixed; mixed also gets `failure_degree: partial`, judged by `source`; successful, flawed, descriptive-only and uninformative replications are not taken in | `yes` |
 | `transferability.scope` | `unknown` unless stated | `unknown` unless stated | Mapped from `transferability.scope` |
-| `confidence_tier` | `registry`; `published` only once a linked paper is checked to report this trial's result (the registry's own result links are kept in `original_labels`, not trusted on their own) | `published` | `deposited`; `reproduced` only with a confirmed outside verification |
+| `confidence_tier` | `registry`; `published` only once a linked paper is checked to report this trial's result (the registry's own result links are kept in `original_labels`, not trusted on their own) | `published` when the replication appeared in a journal; `registry` when it is a preprint, a report or a thesis | `deposited`; `reproduced` only with a confirmed outside verification |
 | `source.licence` | ClinicalTrials.gov terms | CC BY 4.0 | CC0 |
 
 Facts checked on 2026-11-29:
@@ -327,7 +327,7 @@ A software dead end from Null Registry (records there are CC0):
 ## What v0.1 leaves out
 
 - **Bulk screening rows.** The millions of inactive compound and target pairs in NegBioDB and Nullary enter as dataset-level pointers until a later version. NegBioDB's share-alike terms (CC BY-SA 4.0) would also rule out publishing its rows as CC BY records.
-- **Mixed replication outcomes.** Can now be written with `failure_degree: partial`; how they map is decided with the FORRT mapper (Day 5).
+- **Mixed replication outcomes** are written as counting against the claim with `failure_degree: partial`, judged by the source (FORRT mapper, Day 5).
 - **Signatures.** Null Registry signs records with Ed25519 keys; v0.1 uses a content hash only.
 - **Search-engine markup** (JSON-LD, schema.org). Comes with the record page template.
 
