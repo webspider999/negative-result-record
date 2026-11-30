@@ -12,7 +12,7 @@ The first line of every record is one plain sentence: what was tested, on what, 
 
 > The idea that verubecestat (12 or 40 mg a day) slows mild-to-moderate Alzheimer's disease got no support from a 1,958-patient phase 3 trial, which was halted early for futility (published, peer-reviewed).
 
-Then the same thing as fields: the claim, what it was tested on, the method, the outcome, the kind of failure, whether it counts against the claim, how far it transfers, who stands behind it, and where it came from. Full records are in [`examples/`](examples/).
+Then the same thing as fields: the claim, what it was tested on, the method, the outcome, the kind of failure, whether it counts against the claim (it tested and failed, or did harm; or it ended for a reason that says nothing about the claim), how far it transfers, who stands behind it, and where it came from. Full records are in [`examples/`](examples/).
 
 ## What is here
 

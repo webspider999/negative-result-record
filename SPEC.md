@@ -55,7 +55,7 @@ Rules:
 | `failure_degree_by` | with a degree | Who judged the degree: `source`, `depositor`, `curated` (a person) or `model:` plus name and version |
 | `stop_reasons` | stopped studies | Why a study was stopped: one or more categories (list below); a study can stop for several reasons |
 | `stop_reasons_by` | stopped studies | Who assigned the categories: `source`, `curated` (a person), or `model:` plus the model's name and version |
-| `counts_against_claim` | always | `yes`, `no` or `unclear`: was the claim really put to the test |
+| `counts_against_claim` | always | `yes`, `no` or `unclear`: does this attempt count against the claim (list below) |
 | `advice` | when given | What to do instead: `recommended_action`, `recommended_alternative`, `risk`, `evidence_location`, and `by` (who gave it: `source` or `depositor`) |
 | `transferability` | always | `scope` (list below) and `does_not_apply_when` (free text) |
 | `confidence_tier` | always | One of five tiers (list below); set by DeepFind, never by the depositor |
@@ -89,9 +89,11 @@ Rules:
 
 Most stopped studies did not stop because the idea failed. This field keeps "the drug did not work" apart from "the sponsor ran out of money".
 
-- `yes`: the claim was put to a real test and did not hold
-- `no`: the attempt ended without testing the claim (money, recruitment, logistics, dropped early)
+- `yes`: the attempt counts against the claim: the claim was tested and did not hold, or what was tested did harm. A study stopped for safety may never have measured the outcome the claim is about; it counts because of the harm.
+- `no`: the attempt ended for a reason that does not bear on whether the claim holds (money, recruitment, logistics, staff, another study). It does not say the claim went untested: a study stopped for money can already hold results.
 - `unclear`: the source does not say enough to tell
+
+For a stopped study the value is worked out from `stop_reasons` by the table below, so it has the same judge as `stop_reasons_by`. Otherwise it comes from the source's own result, or from the depositor for a deposit.
 
 ### stop_reasons
 

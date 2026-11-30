@@ -2,6 +2,15 @@
 
 Format 0.1 is a draft until the Day 7 review; changes before then are logged here.
 
+## 2026-11-30
+
+### `counts_against_claim` says what it can know
+Found when the search front door prototype was checked against the Day 4 run (`claude/prototype-check-2026-11-30.md` in the DeepFind project).
+- **`no` no longer says the claim went untested.** It meant "the attempt ended without testing the claim". A stop for money or recruitment says only that the stop does not bear on whether the claim holds: of the 30,947 trials in the ClinicalTrials.gov run that count `no`, 20,940 were terminated after starting and 8,350 had posted results. Now: "ended for a reason that does not bear on whether the claim holds".
+- **`yes` names harm.** It meant "the claim was put to a real test and did not hold". 489 of the run's 2,000 `yes` records were stopped only for safety or side effects; their claim (the trial's primary outcome) may never have been measured. Now: "the claim was tested and did not hold, or what was tested did harm".
+- **Who worked it out.** For a stopped study the value follows from `stop_reasons` by the table, so it has the same judge as `stop_reasons_by`; otherwise it is the source's own result or the depositor's.
+- No change to the values, the schema, the validator or the examples.
+
 ## 2026-11-29
 
 ### Empty stop reasons beside a real one are ignored; the classifier's accuracy figure described for what it is
