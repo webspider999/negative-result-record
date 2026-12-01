@@ -2,6 +2,16 @@
 
 Format 0.1 is a draft until the Day 7 review; changes before then are logged here.
 
+## 2026-12-01
+
+### Claims, sentences and fields from the check of the search front door (v146)
+Found when the prototype was checked against the system on 30 Nov 2026 (`claude/prototype-check-v146.md` in the DeepFind project).
+- **Null Registry claim:** one statement that can be true or false, "It is possible to <`problem.statement`>, this way: <`approach.summary`>.", in place of "This approach reaches the goal. Goal: … Approach: …", which read as a form. The software dead end example changes with it (claim and content hash).
+- **FORRT: one attempt, one record.** FReD holds one row per effect; the rows for one finding in one study of one replication report are now one record that lists the effects, says how many of them the authors call successful, and gives the range of samples. In the Day 5 run 268 records shared their summary sentence with another (up to 17 each), and a reader counted many failed replications where there was one study.
+- **FORRT `tested_on`:** FLoRA gives no sample size, and the record now says so, in place of "the report gives its size", which nobody had checked.
+- **`field`** added to the source table: FReD's discipline (one spelling per field); for FLoRA, FReD's discipline for the same original paper, else OpenAlex's classification of the original paper, named in `source.changes`.
+- No change to the schema or the validator.
+
 ## 2026-11-30
 
 ### Null Registry mapping settled with the Null Registry mapper (Day 6)

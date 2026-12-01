@@ -169,15 +169,16 @@ Advice is allowed when it says whose it is. Inside a record, `by` is `source` (t
 
 | Our field | ClinicalTrials.gov (stopped trials) | FORRT: FLoRA, numbers from FReD | Null Registry (NRS-0.1) |
 |---|---|---|---|
-| `claim` | Built from the intervention under test (from the registry's arm types; a control is never named as the treatment), condition and primary outcome | FReD's description of the effect when it is a statement; when it only names the effect, "The original finding holds: <FReD's words>" | `problem.statement` + `approach.summary` |
-| `tested_on` | Conditions, enrolment count | The replication's sample in its critical test (`n_r`) | `environment.description` |
+| `claim` | Built from the intervention under test (from the registry's arm types; a control is never named as the treatment), condition and primary outcome | FReD's description of the effect when it is a statement; when it only names the effect, "The original finding holds: <FReD's words>". One record per finding per study of a replication report: FReD's rows for its several effects are one attempt | "It is possible to <`problem.statement`>, this way: <`approach.summary`>." (one statement that can be true or false) |
+| `tested_on` | Conditions, enrolment count | The replication's sample in its critical test (`n_r`); effects tested on different numbers give the range; FLoRA gives no sample size, and the record says so | `environment.description` |
 | `method` | Phase and study design | Replication or reproduction | `approach.detail`; `approach.summary` when the record has no detail |
-| `outcome` | Overall status + `whyStopped` text; posted results where they exist | The outcome as the replication's authors report it (`reported_success`), their own words when FReD took them from the report; effect sizes and an exact p-value when FReD holds plain numbers | `failure.point`, `failure.evidence` |
+| `outcome` | Overall status + `whyStopped` text; posted results where they exist | The outcome as the replication's authors report it (`reported_success`), their own words when FReD took them from the report; effect sizes and an exact p-value when FReD holds plain numbers (a record for several effects lists their sizes, and says how many effects of the same finding in the same study the authors call successful) | `failure.point`, `failure.evidence` |
 | `failure_type` | `stopped_early` | `failed_replication` or `failed_reproduction` | `method_dead_end` |
 | `stop_reasons` | Open Targets classifier run on `whyStopped`; `stop_reasons_by` names the model | none | none |
 | `counts_against_claim` | From the stop-reason table above | `yes` for failed and mixed; mixed also gets `failure_degree: partial`, judged by `source`; successful, flawed, descriptive-only and uninformative replications are not taken in | `yes` |
 | `transferability.scope` | `unknown` unless stated | `unknown` unless stated | Mapped from `transferability.scope`; `transferability.notes` goes to `does_not_apply_when` |
 | `confidence_tier` | `registry`; `published` only once a linked paper is checked to report this trial's result (the registry's own result links are kept in `original_labels`, not trusted on their own) | `published` when the replication appeared in a journal; `registry` when it is a preprint, a report or a thesis | `deposited`; `reproduced` only with a signed verification record that confirms it, by someone other than the author. The author's own `confidence.level` is kept in `original_labels` and not used |
+| `field` | Medicine | FReD's discipline, one spelling per field; FLoRA has none, so FReD's discipline for the same original paper, else OpenAlex's classification of the original paper, and `source.changes` names which | From the record's domain |
 | `source.licence` | ClinicalTrials.gov terms | CC BY 4.0 | CC0 |
 | `performed_by` | `humans` | `humans` | From `provenance.author.type` (`agent`, `human`, `mixed`) |
 | `dates.result` | The actual completion date (never an anticipated one) | Year of the replication | Not filled: the registry's `created` is when the record was written, not when the failure happened |
@@ -275,7 +276,7 @@ A software dead end from Null Registry (records there are CC0):
   "status": "active",
   "record_licence": "CC-BY-4.0",
   "summary": "Trying to use CPython threads to parallelize a CPU-bound workload for a wall-clock speedup: it fell short on performance (one Null Registry deposit, not yet checked by anyone else).",
-  "claim": "This approach reaches the goal. Goal: Use CPython threads to parallelize a CPU-bound workload for a wall-clock speedup. Approach: Split a pure-Python CPU-bound computation across threading.Thread workers expecting near-linear scaling.",
+  "claim": "It is possible to use CPython threads to parallelize a CPU-bound workload for a wall-clock speedup, this way: split a pure-Python CPU-bound computation across threading.Thread workers expecting near-linear scaling.",
   "tested_on": {
     "description": "CPython with the GIL enabled (all standard builds through 3.12; free-threaded builds are opt-in and experimental)."
   },
@@ -329,7 +330,7 @@ A software dead end from Null Registry (records there are CC0):
   "dates": {
     "added": "2026-11-30"
   },
-  "content_hash": "sha256:3483735880fa23d200d9f25a77f3483b524bbf15efb5cfede15c7d4639f0baaf"
+  "content_hash": "sha256:745c88454b5fb58a5cf4878903fa7e0ea551a1e801c2d1f832e212b25c1ab8b6"
 }
 ```
 

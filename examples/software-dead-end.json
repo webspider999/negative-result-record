@@ -6,7 +6,7 @@
   "status": "active",
   "record_licence": "CC-BY-4.0",
   "summary": "Trying to use CPython threads to parallelize a CPU-bound workload for a wall-clock speedup: it fell short on performance (one Null Registry deposit, not yet checked by anyone else).",
-  "claim": "This approach reaches the goal. Goal: Use CPython threads to parallelize a CPU-bound workload for a wall-clock speedup. Approach: Split a pure-Python CPU-bound computation across threading.Thread workers expecting near-linear scaling.",
+  "claim": "It is possible to use CPython threads to parallelize a CPU-bound workload for a wall-clock speedup, this way: split a pure-Python CPU-bound computation across threading.Thread workers expecting near-linear scaling.",
   "tested_on": {
     "description": "CPython with the GIL enabled (all standard builds through 3.12; free-threaded builds are opt-in and experimental)."
   },
@@ -60,5 +60,5 @@
   "dates": {
     "added": "2026-11-30"
   },
-  "content_hash": "sha256:3483735880fa23d200d9f25a77f3483b524bbf15efb5cfede15c7d4639f0baaf"
+  "content_hash": "sha256:745c88454b5fb58a5cf4878903fa7e0ea551a1e801c2d1f832e212b25c1ab8b6"
 }
