@@ -2,6 +2,10 @@
 
 Format 0.1 was a draft until the Day 7 review; it is frozen from 2026-12-01 (tag `v0.1.0`). Changes to fields or their meaning come as a new version.
 
+## 2026-12-01: ClinicalTrials.gov mapping 0.9 (the source table; format 0.1 unchanged)
+
+- **Mapper 0.9, `rules:deepfind-ctgov@0.9`.** From reading the full 0.8 run. Where the arms under test give the same treatments, one alone and the others with something added, and the registry files no arm as the control, the claim reads "<shared> with or without <added>": the registry cannot say which treatment is new, and 0.8 had named the backbone first (gemcitabine and cisplatin for a fianlimab trial). A name with a comma is quoted; part tags at the start of a name, names that are only a cohort or phase, more study procedures and a drug the title names only as inducing what is studied leave the names. Fields, values and their meaning are unchanged.
+
 ## 2026-12-01: v0.1.0, frozen
 
 - **Frozen.** The status line of `SPEC.md` and `README.md` says so; fields, values and their meaning do not change within 0.1.
