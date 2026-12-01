@@ -12,6 +12,11 @@ Found when the prototype was checked against the system on 30 Nov 2026 (`claude/
 - **`field`** added to the source table: FReD's discipline (one spelling per field); for FLoRA, FReD's discipline for the same original paper, else OpenAlex's classification of the original paper, named in `source.changes`.
 - No change to the schema or the validator.
 
+### Two mapping rules from the sweep of the full runs (same day)
+- **ClinicalTrials.gov claim:** a control is never named as the treatment, now also when the registry names it as a control group, none, observation, a waiting list or care as usual (about 130 claims in the 0.4 run named one, e.g. "Control", "None available").
+- **FORRT claim:** when FReD's description describes the replication ("The replication tested whether money priming increases system justification. It did not replicate …"), the claim is the part that names what was tested, and the whole description is quoted in the outcome as FReD's (8 records).
+- No change to the schema, the validator or the examples.
+
 ## 2026-11-30
 
 ### Null Registry mapping settled with the Null Registry mapper (Day 6)
