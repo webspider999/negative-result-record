@@ -4,7 +4,7 @@ One open format for writing down something that was tried and did not work, so a
 
 Science records what worked and mostly discards what did not. The failures that do get recorded sit in separate places with separate layouts: trial registries, replication databases, agent logs, null-result journals. This format is one form they can all be written on.
 
-**Status: draft 0.1.** It is being tried on real records and will change before it is frozen. Maintained by [DeepFind](https://deepfind.com).
+**Status: 0.1, frozen on 2026-12-01** after a review of mapped records from three sources. Changes to fields or their meaning come as a new version. Maintained by [DeepFind](https://deepfind.com).
 
 ## What a record looks like
 

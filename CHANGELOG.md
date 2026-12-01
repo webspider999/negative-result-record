@@ -1,8 +1,16 @@
 # Changelog
 
-Format 0.1 is a draft until the Day 7 review; changes before then are logged here.
+Format 0.1 was a draft until the Day 7 review; it is frozen from 2026-12-01 (tag `v0.1.0`). Changes to fields or their meaning come as a new version.
 
-## 2026-12-01
+## 2026-12-01: v0.1.0, frozen
+
+- **Frozen.** The status line of `SPEC.md` and `README.md` says so; fields, values and their meaning do not change within 0.1.
+- **`no` no longer lists "another study".** The `no` bullet still named it after Another Study moved to `unclear` at the review; it now says a stop resting on another study is `unclear`.
+- **`yes` and safety.** A study stopped for safety counts because of the harm, and its claim should be about safety ("… can be used safely as tested"), since a claim about another outcome may never have been measured.
+- **ClinicalTrials.gov mapping (mapper 0.8, `rules:deepfind-ctgov@0.8`).** The source table now says: with no primary outcome about whether it works, the claim reads "only safety", "only drug levels in the body" or both; the background a placebo or control arm also gets is not the treatment; a treatment an experimental arm gives alone stays named; group names, part tags and role prefixes leave the names; trials are also held when the arm under test gives one of several treatments chosen for each participant, or when the stop reason names a treatment the claim does not; harm in the control arm's drug is held.
+- **Workflows on Node 24:** `actions/checkout@v5`, `actions/setup-python@v6`.
+
+## 2026-12-01: the Day 7 review
 
 ### The review of mapped records (Day 7): the open points answered, and what the review found
 Found by reading 100 mapped records against their sources and checking every record that counts against its claim (2,000 stopped trials, 2,222 FORRT records, 31 Null Registry records) against fresh copies of their sources (`claude/day7-review.md` in the DeepFind project).
