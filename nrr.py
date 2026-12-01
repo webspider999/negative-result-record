@@ -40,9 +40,9 @@ STOP_REASON_GROUP = {
     "Logistics or Resources": "no",
     "Study Staff Moved": "no",
     "Covid 19": "no",
-    "Another Study": "no",
     "Regulatory": "no",
     "Study Design": "no",
+    "Another Study": "unclear",  # holds both "moved to another study" and "another study's result"
     "Interim Analysis": "unclear",
     "Insufficient Data": "unclear",
     "Ethical Reason": "unclear",

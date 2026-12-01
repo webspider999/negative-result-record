@@ -95,9 +95,9 @@
       }
     },
     "stop_reasons_by": {
-      "description": "Who assigned the stop-reason categories: 'source' (the source states them), 'curated' (a person classified the source's text), or 'model:' plus the model's name and version (a classifier did).",
+      "description": "Who assigned the stop-reason categories: 'source' (the source states them), 'curated' (a person classified the source's text), 'model:' plus the model's name and version (a classifier did), or 'rules:' plus the name and version of fixed rules run on the source's own text.",
       "type": "string",
-      "pattern": "^(source|curated|model:\\S+)$"
+      "pattern": "^(source|curated|model:\\S+|rules:\\S+)$"
     },
     "counts_against_claim": { "enum": ["yes", "no", "unclear"] },
     "failure_degree": {

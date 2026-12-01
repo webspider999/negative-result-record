@@ -36,7 +36,7 @@ The validator checks a record against the schema and then checks what a schema c
 
 - the ID's check digits, so a mistyped or invented ID fails instead of pointing at another record
 - the record's address matches its ID
-- a stopped study's reason agrees with whether the record counts against the claim (a trial stopped for lack of money says nothing about the drug)
+- a stopped study's reason agrees with whether the record counts against the claim (a trial stopped for lack of money says nothing about the drug; one stopped on another study's result is unclear)
 - the content hash matches the record body
 - the source's terms allow the record to be published under CC BY 4.0
 

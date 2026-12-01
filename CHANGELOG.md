@@ -4,6 +4,17 @@ Format 0.1 is a draft until the Day 7 review; changes before then are logged her
 
 ## 2026-12-01
 
+### The review of mapped records (Day 7): the open points answered, and what the review found
+Found by reading 100 mapped records against their sources and checking every record that counts against its claim (2,000 stopped trials, 2,222 FORRT records, 31 Null Registry records) against fresh copies of their sources (`claude/day7-review.md` in the DeepFind project).
+- **Another Study is `unclear`, not `no`.** The category holds both "the sponsor moved to another study" and "another study's result". 16 trials in the ClinicalTrials.gov run had stopped because another study failed (HPS2-THRIVE, PARAGON-HF, SERVE-HF, DAR-312, AURORA, ENHANCE and others); `no` would tell a reader such a stop is irrelevant. Validator and tests changed.
+- **Evidence from outside an attempt never counts against its claim.** Such a record is `unclear` and names the other study, which counts against the claim in its own record (open point 4).
+- **`rules:` is a judge.** `stop_reasons_by` may name fixed rules run on the source's own text (`rules:<name>@<version>`), which replace a classifier's reading where that text shows it misread the stop (another study's result; "operational futility"; "futility with regards to recruitment"). Schema and tests changed.
+- **Failure-type precedence** (open point 1): the kind of attempt wins; a replication whose effect went the other way is `failed_replication` with `failure_degree: contradicted`.
+- **Tier** (open point 3): `published` is a journal article or peer-reviewed proceedings; a thesis, preprint, working paper, report or unpublished manuscript is not; a curated database entry written up in such a paper is `published`. About 20 to 36 FLoRA records had been `published` on a DOI alone.
+- **One attempt, one record**, now in the opening rules: a replication's separately coded effects and its sites are one record (Many Labs 4 had been 18 records, one replication of Lee et al. 2018 22).
+- **Source table:** a stopped trial's claim follows its stop reason (273 trials stopped for lack of efficacy had named a safety measure, 340 stopped for safety an efficacy measure); the treatment rules (placebo arms by label, saline or diluent in a placebo arm, study procedures, a treatment every arm gives); trials held for a person when no claim can state them rightly (head-to-head, one arm of several, background treatment); the two readers' conditions; FORRT's label wording, manipulation checks, project codes, contradicted codes and tier.
+- The worked examples are unchanged (both content hashes stand).
+
 ### Claims, sentences and fields from the check of the search front door (v146)
 Found when the prototype was checked against the system on 30 Nov 2026 (`claude/prototype-check-v146.md` in the DeepFind project).
 - **Null Registry claim:** one statement that can be true or false, "It is possible to <`problem.statement`>, this way: <`approach.summary`>.", in place of "This approach reaches the goal. Goal: … Approach: …", which read as a form. The software dead end example changes with it (claim and content hash).

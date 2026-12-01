@@ -8,6 +8,8 @@ One form for writing down something that was tried and did not work, so a person
 
 One record = one claim, tested once, from one source. A paper with three failed experiments becomes three records.
 
+One attempt is never split into several records about the same claim. A replication run at several sites or labs is one attempt: one record, holding the pooled result when the source gives one and listing the sites in it. Effects the source codes separately for one finding in one attempt are one record that lists them. A count of records must never overstate the evidence.
+
 ## Name, ownership, licence
 
 - The format is called **Negative Result Record**. The name is neutral on purpose: another project can adopt it without carrying the DeepFind brand. No abbreviation: WASTE already uses "NRR" for a submission type and Null Registry calls its schema "NRS".
@@ -54,7 +56,7 @@ Rules:
 | `failure_degree` | when known | How the result went against the claim: one of six degrees (list below) |
 | `failure_degree_by` | with a degree | Who judged the degree: `source`, `depositor`, `curated` (a person) or `model:` plus name and version |
 | `stop_reasons` | stopped studies | Why a study was stopped: one or more categories (list below); a study can stop for several reasons |
-| `stop_reasons_by` | stopped studies | Who assigned the categories: `source`, `curated` (a person), or `model:` plus the model's name and version |
+| `stop_reasons_by` | stopped studies | Who assigned the categories: `source`, `curated` (a person), `model:` plus the model's name and version (a classifier did), or `rules:` plus the name and version of fixed rules run on the source's own text |
 | `counts_against_claim` | always | `yes`, `no` or `unclear`: does this attempt count against the claim (list below) |
 | `advice` | when given | What to do instead: `recommended_action`, `recommended_alternative`, `risk`, `evidence_location`, and `by` (who gave it: `source` or `depositor`) |
 | `transferability` | always | `scope` (list below) and `does_not_apply_when` (free text) |
@@ -85,6 +87,8 @@ Rules:
 | `method_dead_end` | The technique or approach did not work |
 | `abandoned` | A line of work was dropped before any real test |
 
+A record carries one kind. When two fit, the kind of attempt wins, in this order: `failed_replication` or `failed_reproduction`, then `stopped_early`, `method_dead_end`, `abandoned`, and only then `opposite_result` or `null_result`. What the result looked like goes in `failure_degree`: a replication whose effect went the other way is `failed_replication` with `failure_degree: contradicted`, judged by whoever said so (`failure_degree_by`).
+
 ### counts_against_claim
 
 Most stopped studies did not stop because the idea failed. This field keeps "the drug did not work" apart from "the sponsor ran out of money".
@@ -92,6 +96,8 @@ Most stopped studies did not stop because the idea failed. This field keeps "the
 - `yes`: the attempt counts against the claim: the claim was tested and did not hold, or what was tested did harm. A study stopped for safety may never have measured the outcome the claim is about; it counts because of the harm.
 - `no`: the attempt ended for a reason that does not bear on whether the claim holds (money, recruitment, logistics, staff, another study). It does not say the claim went untested: a study stopped for money can already hold results.
 - `unclear`: the source does not say enough to tell
+
+**Evidence from outside an attempt never counts against its claim.** A trial stopped because another study failed has not tested the claim itself: it is `unclear`, the record says which study the stop rests on, and that other study counts against the claim in its own record.
 
 For a stopped study the value is worked out from `stop_reasons` by the table below, so it has the same judge as `stop_reasons_by`. Otherwise it comes from the source's own result, or from the depositor for a deposit.
 
@@ -104,9 +110,13 @@ The grouping below is DeepFind's. Open Targets do not publish a grouping of thei
 | counts_against_claim | Stop reasons |
 |---|---|
 | `yes` | Negative; Safety and Side Effects |
-| `no` | Business or Administrative; Insufficient Enrolment; Logistics or Resources; Study Staff Moved; Covid 19; Another Study; Regulatory; Study Design |
-| `unclear` | Interim Analysis; Insufficient Data; Ethical Reason; No Context; Invalid Reason |
+| `no` | Business or Administrative; Insufficient Enrolment; Logistics or Resources; Study Staff Moved; Covid 19; Regulatory; Study Design |
+| `unclear` | Another Study; Interim Analysis; Insufficient Data; Ethical Reason; No Context; Invalid Reason |
 | not taken in | Endpoint Met; Success (those studies stopped because the treatment worked) |
+
+Another Study is `unclear`, not `no`: the category holds both stops that do not bear on the claim (the sponsor moved to another study) and stops that rest on another study's result, which do bear on it but were not tested here. `no` would tell a reader the stop is irrelevant.
+
+When fixed rules on the source's own text show that a classifier misread it (the stop rests on another study's result, or the "futility" is about recruitment or running the trial, not the treatment), the rules' reading replaces the classifier's and `stop_reasons_by` names the rules (`rules:<name>@<version>`); the source's text is kept word for word. Where neither reader can say what was tested or why it stopped, the study is held for a person, not published.
 
 With several reasons: the record counts against the claim if any reason does; otherwise it is unclear if any reason is unclear; otherwise it does not count. Invalid Reason and No Context say nothing about why a study stopped, so beside another reason they are ignored; on their own they leave the record unclear. A study with Endpoint Met or Success among its reasons is not taken in.
 
@@ -128,7 +138,7 @@ The scope is the judgment of the source or the depositor, never DeepFind's, and 
 1. `deposited`: one identified person or agent reports it; nobody else has checked
 2. `co_signed`: a second identified researcher puts their name to it
 3. `registry`: on file in an official registry or a curated database
-4. `published`: written up in a peer-reviewed paper
+4. `published`: written up in a peer-reviewed paper: a journal article or peer-reviewed conference proceedings. A thesis, preprint, working paper, report or unpublished manuscript is not. An entry in a curated database whose result is written up in such a paper is `published`: the database found it, the paper's peer review is what stands behind it
 5. `reproduced`: the same failure was found again by an independent team
 
 The tier says who stands behind a record. How strong the evidence is comes from the numbers (sample size, effect, interval). A published result from 12 people is still thin.
@@ -169,15 +179,15 @@ Advice is allowed when it says whose it is. Inside a record, `by` is `source` (t
 
 | Our field | ClinicalTrials.gov (stopped trials) | FORRT: FLoRA, numbers from FReD | Null Registry (NRS-0.1) |
 |---|---|---|---|
-| `claim` | Built from the intervention under test (from the registry's arm types; a control, named as such or as none, observation, a waiting list or care as usual, is never named as the treatment), condition and primary outcome | FReD's description of the effect when it is a statement; when it only names the effect, "The original finding holds: <FReD's words>"; when it describes the replication ("The replication tested whether X …"), the part that names what was tested, with the whole description quoted in the outcome as FReD's. One record per finding per study of a replication report: FReD's rows for its several effects are one attempt | "It is possible to <`problem.statement`>, this way: <`approach.summary`>." (one statement that can be true or false) |
+| `claim` | Built from the intervention under test, the condition and the stop reason. Lack of efficacy or futility: "In <condition>, <treatment> meets this trial's primary outcome: <the first primary outcome that is not a safety or pharmacokinetic measure>.", or "… shows a benefit (this trial's primary outcomes measure only safety)." when there is none. Safety: "In <condition>, <treatment> can be used safely as tested in this trial." Both: the two joined. Any other reason: the first primary outcome about whether it works, else the safety claim. The treatment comes from the registry's arm types and labels: a control is never named as the treatment (placebo, sham, saline or a diluent given only in a placebo arm, an arm labelled as placebo or standard care, a control named as such or as none, observation, a waiting list or care as usual), nor is a study procedure when anything else is named (biomarker analysis, a pharmacological study, a questionnaire, a quality-of-life assessment, sample collection, a scan), nor a treatment every arm under test gives. Held for a person, not published, when no claim can state the trial rightly: it compares treatments with each other, the stop reason names only one arm, cohort or dose of several under test, or every treatment named is also given in a control arm that is not a placebo-then-drug arm | FReD's description of the effect when it is a statement ("This study predicts that" and the like left out, and said so); when it only names the effect, "The original finding FReD labels "<FReD's words>" holds", with the original paper's title when the label is short; when it describes the replication ("The replication tested whether X …"), the part that names what was tested, with the whole description quoted in the outcome as FReD's. One record per finding per replication attempt: FReD's rows for one finding in one study of one report are one record, also when they differ only by the effect named in a closing bracket; a multi-site replication's site rows go into the record of its pooled result. A manipulation check, or a row that gives only a project code, is not taken in | "It is possible to <`problem.statement`>, this way: <`approach.summary`>." (one statement that can be true or false) | "It is possible to <`problem.statement`>, this way: <`approach.summary`>." (one statement that can be true or false) |
 | `tested_on` | Conditions, enrolment count | The replication's sample in its critical test (`n_r`); effects tested on different numbers give the range; FLoRA gives no sample size, and the record says so | `environment.description` |
 | `method` | Phase and study design | Replication or reproduction | `approach.detail`; `approach.summary` when the record has no detail |
 | `outcome` | Overall status + `whyStopped` text; posted results where they exist | The outcome as the replication's authors report it (`reported_success`), their own words when FReD took them from the report; effect sizes and an exact p-value when FReD holds plain numbers (a record for several effects lists their sizes, and says how many effects of the same finding in the same study the authors call successful) | `failure.point`, `failure.evidence` |
 | `failure_type` | `stopped_early` | `failed_replication` or `failed_reproduction` | `method_dead_end` |
-| `stop_reasons` | Open Targets classifier run on `whyStopped`; `stop_reasons_by` names the model | none | none |
-| `counts_against_claim` | From the stop-reason table above | `yes` for failed and mixed; mixed also gets `failure_degree: partial`, judged by `source`; successful, flawed, descriptive-only and uninformative replications are not taken in | `yes` |
+| `stop_reasons` | Open Targets classifier run on `whyStopped`; `stop_reasons_by` names the model. DeepFind's fixed rules (`rules:deepfind-ctgov@0.7`) replace its reading where the text shows the stop rests on another study's result (Another Study) or that the "futility" is about recruiting or running the trial (Insufficient Enrolment; Logistics or Resources), and the outcome says what the rules read and what the model had said | none | none |
+| `counts_against_claim` | From the stop-reason table above. A record counts against its claim only when the classifier (score at least 0.7) and fixed rules on the registry's text agree: a failure or harm is stated, no success is stated, the evidence is from this trial, the harm is not in the control arm and not doubted by the sponsor, the trial could assess the effect, and the failure is not put down to too few events or participants; otherwise the trial is held for a person | `yes` for failed and mixed; mixed also gets `failure_degree: partial`, judged by `source`; a failed replication whose authors say the effect went the other way (and not that it was null) gets `failure_degree: contradicted`, judged by `source`; a "failed" code that FReD's own figures contradict (the replication's effect as large or larger, significant and in the same direction) is held for a person; successful, flawed, descriptive-only and uninformative replications are not taken in | `yes` |
 | `transferability.scope` | `unknown` unless stated | `unknown` unless stated | Mapped from `transferability.scope`; `transferability.notes` goes to `does_not_apply_when` |
-| `confidence_tier` | `registry`; `published` only once a linked paper is checked to report this trial's result (the registry's own result links are kept in `original_labels`, not trusted on their own) | `published` when the replication appeared in a journal; `registry` when it is a preprint, a report or a thesis | `deposited`; `reproduced` only with a signed verification record that confirms it, by someone other than the author. The author's own `confidence.level` is kept in `original_labels` and not used |
+| `confidence_tier` | `registry`; `published` only once a linked paper is checked to report this trial's result (the registry's own result links are kept in `original_labels`, not trusted on their own) | `published` when the replication report is a journal article or peer-reviewed proceedings: FReD's named venue is a journal, the report's reference does not name it a thesis, working paper, poster or unpublished work, its DOI is not a preprint server's, and OpenAlex does not give it as another kind of work; `registry` otherwise | `deposited`; `reproduced` only with a signed verification record that confirms it, by someone other than the author. The author's own `confidence.level` is kept in `original_labels` and not used |
 | `field` | Medicine | FReD's discipline, one spelling per field; FLoRA has none, so FReD's discipline for the same original paper, else OpenAlex's classification of the original paper, and `source.changes` names which | From the record's domain |
 | `source.licence` | ClinicalTrials.gov terms | CC BY 4.0 | CC0 |
 | `performed_by` | `humans` | `humans` | From `provenance.author.type` (`agent`, `human`, `mixed`) |
@@ -341,11 +351,16 @@ A software dead end from Null Registry (records there are CC0):
 - **Signatures.** DeepFind's own records carry a content hash only. The Null Registry mapper checks each source record's Ed25519 signature before taking it in.
 - **Search-engine markup** (JSON-LD, schema.org). Comes with the record page template.
 
-## Open points
+## Open points answered at the review of mapped records (Day 7, 1 Dec 2026)
 
-- Are seven failure types the right cut once 100 real records are on the form?
-- Does the yes, no, unclear grouping of stop reasons hold up on 100 real records?
-- Which tier fits a curated database entry that is also a peer-reviewed paper?
+The review read 100 records against their sources and checked every record that counts against its claim (2,000 stopped trials, 2,222 FORRT records, 31 Null Registry records) against fresh copies of their sources.
+
+1. **Seven failure types.** They stay. The three sources use four; no record needed an eighth; one needed two (a replication whose effect went the other way). The precedence rule under `failure_type` settles that case, and `failure_degree: contradicted` says which way it went.
+2. **The yes, no, unclear grouping.** It holds, with Another Study moved to `unclear`, and with DeepFind's named rules replacing a classifier's reading where the source's own text shows it misread a stop (another study's result; futility in recruiting or running the trial). The `no` side had no wrong reading in the sample.
+3. **A curated database entry that is also a peer-reviewed paper** is `published`: the paper's peer review stands behind the result. Only a journal article or peer-reviewed proceedings qualifies.
+4. **Evidence from outside an attempt** never counts against its claim: such a record is `unclear` and names the other study, which counts against the claim in its own record.
+
+One rule was added from what the review found: a stopped trial's claim follows its stop reason (it named a safety measure for 273 trials stopped for lack of efficacy, and an efficacy measure for 340 stopped for safety). And one attempt is one record: a replication's effects and sites are listed in one record, never counted as attempts of their own.
 
 ## Sources checked
 

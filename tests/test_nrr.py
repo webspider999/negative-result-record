@@ -102,7 +102,7 @@ def test_stopped_study_needs_reasons_and_who_gave_them():
     r = load("stopped-trial.json")
     r["stop_reasons"] = []
     assert errors(rehash(r))
-    for by in ("source", "curated", "model:opentargets/stop_reasons_classificator_multi_label@abc123"):
+    for by in ("source", "curated", "model:opentargets/stop_reasons_classificator_multi_label@abc123", "rules:deepfind-ctgov@0.7"):
         r = load("stopped-trial.json")
         r["stop_reasons_by"] = by
         assert errors(rehash(r)) == [], by
@@ -144,6 +144,9 @@ def test_several_stop_reasons_combine():
         (["No Context", "Negative"], "yes"),
         (["Invalid Reason", "No Context"], "unclear"),             # on their own they leave it unclear
         (["Invalid Reason"], "unclear"),
+        (["Another Study"], "unclear"),                            # Day 7: it may rest on another study's result
+        (["Another Study", "Business or Administrative"], "unclear"),
+        (["Another Study", "Negative"], "yes"),
     ]
     for reasons, counts in cases:
         assert nrr.counts_from_stop_reasons(reasons) == counts
@@ -295,3 +298,15 @@ def test_related_ids_are_checked():
     assert any("related" in e for e in errors(r))
     r["related"] = [{"id": "DF000000000292", "relation": "same_claim"}]
     assert errors(r) == []
+
+
+def test_outside_evidence_is_never_counted_as_no():
+    """Day 7 review: a trial stopped on another study's result has not tested the claim, but the stop
+    bears on it; "no" would tell a reader it is irrelevant (16 trials in the 0.6 run, e.g. HPS2-THRIVE)."""
+    r = load("stopped-trial.json")
+    r["stop_reasons"] = ["Another Study"]
+    r["stop_reasons_by"] = "rules:deepfind-ctgov@0.7"
+    r["counts_against_claim"] = "no"
+    assert any("counts_against_claim" in e for e in errors(rehash(copy.deepcopy(r))))
+    r["counts_against_claim"] = "unclear"
+    assert errors(rehash(r)) == []
