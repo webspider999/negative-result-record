@@ -2,6 +2,10 @@
 
 Format 0.1 was a draft until the Day 7 review; it is frozen from 2026-12-01 (tag `v0.1.0`). Changes to fields or their meaning come as a new version.
 
+## 2026-12-01: ClinicalTrials.gov mapping 0.9.3 (the source table; format 0.1 unchanged)
+
+- **Mapper 0.9.1 to 0.9.3, `rules:deepfind-ctgov@0.9.3`.** From reading the 0.9 and 0.9.1 runs beside every fetched registry entry. A study procedure an arm gives on its own is what that arm tests (two examinations compared are a comparison, and held as head to head), but not when it is a reference arm beside an arm filed as experimental (blood draws, a donor's leukapheresis); an arm that only measures before and after another arm's treatment is not under test; a part or arm tag leaves a name also with no colon after it, or a semicolon ("Part 1 OMS302", "Arm B-Ipilimumab", "Phase 2; Low Dose MYOBLOC"). Fields, values and their meaning are unchanged.
+
 ## 2026-12-01: ClinicalTrials.gov mapping 0.9 (the source table; format 0.1 unchanged)
 
 - **Mapper 0.9, `rules:deepfind-ctgov@0.9`.** From reading the full 0.8 run. Where the arms under test give the same treatments, one alone and the others with something added, and the registry files no arm as the control, the claim reads "<shared> with or without <added>": the registry cannot say which treatment is new, and 0.8 had named the backbone first (gemcitabine and cisplatin for a fianlimab trial). A name with a comma is quoted; part tags at the start of a name, names that are only a cohort or phase, more study procedures and a drug the title names only as inducing what is studied leave the names. Fields, values and their meaning are unchanged.
