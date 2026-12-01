@@ -347,7 +347,7 @@ A software dead end from Null Registry (records there are CC0):
 ## What v0.1 leaves out
 
 - **Bulk screening rows.** The millions of inactive compound and target pairs in NegBioDB and Nullary enter as dataset-level pointers until a later version. NegBioDB's share-alike terms (CC BY-SA 4.0) would also rule out publishing its rows as CC BY records.
-- **Mixed replication outcomes** are written as counting against the claim with `failure_degree: partial`, judged by the source (FORRT mapper, Day 5).
+- **Mixed replication outcomes** are written as `unclear` with `failure_degree: partial`, judged by the source: held only in part is not "did not hold" (FORRT mapper 0.6; from Day 5 to mapper 0.5 they counted against the claim).
 - **Signatures.** DeepFind's own records carry a content hash only. The Null Registry mapper checks each source record's Ed25519 signature before taking it in.
 - **Search-engine markup** (JSON-LD, schema.org). Comes with the record page template.
 
