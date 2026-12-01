@@ -2,6 +2,12 @@
 
 Format 0.1 was a draft until the Day 7 review; it is frozen from 2026-12-01 (tag `v0.1.0`). Changes to fields or their meaning come as a new version.
 
+## 2026-12-01: ClinicalTrials.gov mapping 0.10, FORRT mapping 0.6 (the source tables; format 0.1 unchanged)
+
+- **ClinicalTrials.gov mapper 0.10, `rules:deepfind-ctgov@0.10`.** From the first reader audit and Web's question on NCT00366301. What every arm gets beside a comparison arm is named as what the treatment was added to; a factorial trial names every factor, each tested on its own; a supportive-care or prevention trial is "In people with <condition>"; more trials are held for a person (a factorial trial that counts against its claim, a comparison of one treatment, a treatment the title names and the interventions do not list, harm on a drug added to the trial's own subject, a benefit stop, a pilot's stop/go criteria, the trial's own protocol code read as another study). Fields, values and their meaning are unchanged.
+- **FORRT mapper 0.6.** A mixed replication is `unclear`, with `failure_degree: partial`: held in part is not "did not hold". A finding of no effect whose replication also found none, and a title that argues against something, are held for a person.
+- **Asked of format 0.2:** a withdrawn trial never enrolled anyone, but 0.1 allows `stop_reasons` only on `stopped_early`, so it cannot be `abandoned` and keep its stop reason.
+
 ## 2026-12-01: ClinicalTrials.gov mapping 0.9.3 (the source table; format 0.1 unchanged)
 
 - **Mapper 0.9.1 to 0.9.3, `rules:deepfind-ctgov@0.9.3`.** From reading the 0.9 and 0.9.1 runs beside every fetched registry entry. A study procedure an arm gives on its own is what that arm tests (two examinations compared are a comparison, and held as head to head), but not when it is a reference arm beside an arm filed as experimental (blood draws, a donor's leukapheresis); an arm that only measures before and after another arm's treatment is not under test; a part or arm tag leaves a name also with no colon after it, or a semicolon ("Part 1 OMS302", "Arm B-Ipilimumab", "Phase 2; Low Dose MYOBLOC"). Fields, values and their meaning are unchanged.
