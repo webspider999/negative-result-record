@@ -2,6 +2,10 @@
 
 Format 0.1 was a draft until the Day 7 review; it is frozen from 2026-12-01 (tag `v0.1.0`). Changes to fields or their meaning come as a new version.
 
+## 2026-12-04: what the check digits catch, said exactly (format 0.1 unchanged)
+
+- **Wording only.** `SPEC.md`, `README.md` and `AGENTS.md` said a mistyped or invented ID fails the check. It catches every single wrong digit and every swap of two neighbouring digits, and about 99 of every 100 other errors; a made-up number passes about 1 time in 97, and among the first 240 issued IDs, 1,310 ordered pairs differ in exactly two digits. They now say so, and that an ID that passes is only well formed. Found by the blind audit of DeepFind's site (3 Dec), which had made the same promise.
+
 ## 2026-12-04: the first IDs issued (format 0.1 unchanged)
 
 - **IDs issued.** DeepFind issued its first permanent IDs on 4 December 2026 (UTC): 240 ClinicalTrials.gov records, running numbers 3 to 242. `SPEC.md` and `README.md` no longer say no ID has been issued.

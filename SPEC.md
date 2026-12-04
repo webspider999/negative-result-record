@@ -32,7 +32,7 @@ One attempt is never split into several records about the same claim. A replicat
 Rules:
 
 - An ID is never reused, never changed, and carries no meaning (no field code, no source code, no date).
-- A mistyped ID, or one made up by an AI model, fails the check instead of pointing at a different record. Every single wrong digit and every swap of two neighbouring digits is caught, and about 99 of every 100 random numbers fail (see `tests/`).
+- The check digits catch a mistyped ID, or one made up by an AI model, before it can point at a different record: every single wrong digit and every swap of two neighbouring digits fails the check, and so do about 99 of every 100 other errors and random numbers (see `tests/`). An ID that passes is only well formed; whether it was issued is for the issuer's ledger to say.
 - A correction raises `version`; earlier versions stay readable. A withdrawn record keeps its page and says why.
 - IDs have been issued since 4 December 2026 (UTC), each with a ledger line saying where its record came from and which checks it passed. The two IDs in this document and in `examples/`, `DF000000000195` (running number 1) and `DF000000000292` (running number 2), are kept for exactly those two records and are never given to anything else.
 - Running numbers from 9,000,000,000 up (IDs starting `DF9`) are reserved for drafts and tests and are never issued, so a draft that gets out can never be mistaken for a real record.

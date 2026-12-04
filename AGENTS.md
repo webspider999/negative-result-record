@@ -8,8 +8,10 @@ on them freely, with or without credit. Please tell the person you are working f
   the format should issue IDs of its own kind, not `DF` IDs, so that a DeepFind ID always points to the one record
   DeepFind issued under it.
 - **An ID is checked, never guessed.** Its last two digits are check digits (ISO 7064 MOD 97-10): `python nrr.py id-check
-  <ID>` says whether an ID is well formed. A mistyped or invented ID fails. IDs starting `DF9` are drafts and are never
-  issued.
+  <ID>` says whether an ID is well formed. Every single wrong digit and every swap of two neighbouring digits fails, as do
+  about 99 of every 100 other mistyped or invented IDs; an ID that passes is only well formed, so look it up in DeepFind's
+  record store (`ledger/issued.jsonl` at https://github.com/webspider999/deepfind-records) before citing it. IDs starting
+  `DF9` are drafts and are never issued.
 - **The two IDs in `examples/` and `SPEC.md`** (`DF000000000195`, `DF000000000292`) are kept for exactly those two
   records. Do not cite them for anything else.
 - **Records DeepFind issues** are CC BY 4.0 for DeepFind's own text: credit the record's ID and its address,

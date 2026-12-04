@@ -35,7 +35,7 @@ python nrr.py id-check DF000000000195
 
 The validator checks a record against the schema and then checks what a schema cannot:
 
-- the ID's check digits, so a mistyped or invented ID fails instead of pointing at another record
+- the ID's check digits: every single wrong digit and every swap of two neighbouring digits fails, as do about 99 of every 100 other mistyped or invented IDs (an ID that passes is only well formed)
 - the record's address matches its ID
 - a stopped study's reason agrees with whether the record counts against the claim (a trial stopped for lack of money says nothing about the drug; one stopped on another study's result is unclear)
 - the content hash matches the record body
