@@ -23,6 +23,7 @@ Then the same thing as fields: the claim, what it was tested on, the method, the
 | [`nrr.py`](nrr.py) | Validator, ID checker and content hash |
 | [`examples/`](examples/) | Real cases written on the form |
 | [`tests/`](tests/) | Tests for the validator |
+| [`AGENTS.md`](AGENTS.md) | The terms in plain words, for AI agents and the people they work for |
 
 ## Check a record
 
