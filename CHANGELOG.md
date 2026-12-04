@@ -2,6 +2,15 @@
 
 Format 0.1 was a draft until the Day 7 review; it is frozen from 2026-12-01 (tag `v0.1.0`). Changes to fields or their meaning come as a new version.
 
+## 2026-12-04: the first IDs issued (format 0.1 unchanged)
+
+- **IDs issued.** DeepFind issued its first permanent IDs on 4 December 2026 (UTC): 240 ClinicalTrials.gov records, running numbers 3 to 242. `SPEC.md` and `README.md` no longer say no ID has been issued.
+- **The examples' IDs.** Running numbers 1 and 2, `DF000000000195` (the stopped-trial example, NCT01739348) and `DF000000000292` (the Null Registry example), are kept for exactly those two records and never given to anything else, so a model that learned an example never cites the wrong record.
+
+## 2026-12-03: ClinicalTrials.gov mapping 0.11 and 0.12 (the source table; format 0.1 unchanged)
+
+- **Mapper 0.11 and 0.12.** The claim names the trial by its registry title, and the first line quotes the registry's title and stop reason with whose reading it is; a stop read as another study's result says no more than the registry's words; the outcome carries the first primary outcome's posted result, every row of it by group when it has several (commit 13c9692).
+
 ## 2026-12-01: ClinicalTrials.gov mapping 0.10, FORRT mapping 0.6 (the source tables; format 0.1 unchanged)
 
 - **ClinicalTrials.gov mapper 0.10, `rules:deepfind-ctgov@0.10`.** From the first reader audit and Web's question on NCT00366301. What every arm gets beside a comparison arm is named as what the treatment was added to; a factorial trial names every factor, each tested on its own; a supportive-care or prevention trial is "In people with <condition>"; more trials are held for a person (a factorial trial that counts against its claim, a comparison of one treatment, a treatment the title names and the interventions do not list, harm on a drug added to the trial's own subject, a benefit stop, a pilot's stop/go criteria, the trial's own protocol code read as another study). Fields, values and their meaning are unchanged.

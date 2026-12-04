@@ -56,4 +56,4 @@ Records published by DeepFind are **CC BY 4.0**: reuse them freely, including co
 
 If you run a database of negative results and want your records mapped onto this form, or see a field that does not fit your data, open an issue.
 
-Permanent IDs (`DF` + 12 digits) are issued only by DeepFind. None has been issued yet; the IDs in this repository are examples.
+Permanent IDs (`DF` + 12 digits) are issued only by DeepFind, since 4 December 2026. The IDs in this repository's examples, `DF000000000195` and `DF000000000292`, are kept for exactly those two records and never given to anything else.
