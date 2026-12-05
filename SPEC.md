@@ -26,12 +26,13 @@ One attempt is never split into several records about the same claim. A replicat
 | Shape | `DF` + 12 digits, for example `DF000000000195` |
 | Digits 1 to 10 | running number (room for 10 billion records) |
 | Digits 11 and 12 | check digits, ISO 7064 MOD 97-10 (the method IBAN bank numbers use) |
-| Valid when | the 12 digits, read as one number, leave remainder 1 when divided by 97 |
+| Valid when | the check digits are 98 minus the remainder of (running number × 100) divided by 97, so always 02 to 98; the 12 digits, read as one number, then leave remainder 1 when divided by 97 |
 | Addresses | `deepfind.com/r/DF000000000195` for the page; add `.json` for the data, `.txt` for plain text |
 
 Rules:
 
 - An ID is never reused, never changed, and carries no meaning (no field code, no source code, no date).
+- Check digits 00, 01 and 99 never occur. For some running numbers they too leave remainder 1, but ISO 7064 never gives them, so an ID ending in one of them fails the check rather than being a second spelling of a real ID (`DF000000003299` beside `DF000000003202`).
 - The check digits catch a mistyped ID, or one made up by an AI model, before it can point at a different record: every single wrong digit and every swap of two neighbouring digits fails the check, and so do about 99 of every 100 other errors and random numbers (see `tests/`). An ID that passes is only well formed; whether it was issued is for the issuer's ledger to say.
 - A correction raises `version`; earlier versions stay readable. A withdrawn record keeps its page and says why.
 - IDs have been issued since 4 December 2026 (UTC), each with a ledger line saying where its record came from and which checks it passed. The two IDs in this document and in `examples/`, `DF000000000195` (running number 1) and `DF000000000292` (running number 2), are kept for exactly those two records and are never given to anything else.

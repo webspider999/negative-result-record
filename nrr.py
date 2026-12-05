@@ -87,7 +87,13 @@ def id_make(number: int) -> str:
 
 
 def id_valid(df_id: str) -> bool:
-    return bool(ID_RE.fullmatch(df_id)) and int(df_id[2:]) % 97 == 1
+    """The 12 digits leave remainder 1 when divided by 97, and the check digits are the ones ISO 7064 MOD 97-10 gives for
+    the running number (always 02 to 98, as id_make writes them). 00, 01 and 99 also leave remainder 1 for some running
+    numbers, but ISO 7064 never gives them: each would be a second spelling of a real ID (DF000000003299 beside
+    DF000000003202), so they fail (found 4 Dec 2026, DeepFind's blind read of its site)."""
+    if not (isinstance(df_id, str) and ID_RE.fullmatch(df_id)):
+        return False
+    return int(df_id[2:]) % 97 == 1 and int(df_id[12:]) == 98 - (int(df_id[2:12]) * 100) % 97
 
 
 def content_hash(record: dict) -> str:

@@ -2,6 +2,10 @@
 
 Format 0.1 was a draft until the Day 7 review; it is frozen from 2026-12-01 (tag `v0.1.0`). Changes to fields or their meaning come as a new version.
 
+## 2026-12-05: check digits 00, 01 and 99 fail the check (a validator fix; format 0.1 unchanged)
+
+- **`id_valid` follows ISO 7064 exactly.** It tested only that the 12 digits leave remainder 1 when divided by 97. For some running numbers check digits 00, 01 or 99 do too, though ISO 7064 MOD 97-10 never gives them (it gives 02 to 98, as `id_make` writes them), so `DF000000003299` passed beside the issued `DF000000003202`: a second spelling of a real ID, which a model could cite as a different record. Seven such spellings of DeepFind's first 240 IDs passed. `id_valid` now also requires the check digits to be the ones the running number gives; `SPEC.md` says so in "Valid when" and in its rules. No issued or example ID changes: every one was made by `id_make`. Test: `test_check_digits_00_01_99_fail`, every check pair of running numbers 0 to 29,999. Found by DeepFind's blind read of its site (4 Dec).
+
 ## 2026-12-04: what the check digits catch, said exactly (format 0.1 unchanged)
 
 - **Wording only.** `SPEC.md`, `README.md` and `AGENTS.md` said a mistyped or invented ID fails the check. It catches every single wrong digit and every swap of two neighbouring digits, and about 99 of every 100 other errors; a made-up number passes about 1 time in 97, and among the first 240 issued IDs, 1,310 ordered pairs differ in exactly two digits. They now say so, and that an ID that passes is only well formed. Found by the blind audit of DeepFind's site (3 Dec), which had made the same promise.

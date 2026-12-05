@@ -57,6 +57,17 @@ def test_every_neighbour_swap_is_caught():
                 assert not nrr.id_valid("DF" + swapped)
 
 
+def test_check_digits_00_01_99_fail():
+    # DeepFind's blind read of its site, 4 Dec 2026: DF000000003299 left remainder 1 and passed, a second spelling of the
+    # issued DF000000003202. ISO 7064 MOD 97-10 gives only 02 to 98.
+    assert nrr.id_valid("DF000000003202") and not nrr.id_valid("DF000000003299")
+    for number in range(0, 30000):
+        canonical = nrr.id_make(number) if number else "DF000000000098"
+        for cd in range(100):
+            x = f"DF{number:010d}{cd:02d}"
+            assert nrr.id_valid(x) == (x == canonical), x
+
+
 def test_invented_id_is_rejected():
     r = load("stopped-trial.json")
     r["id"] = "DF000000000196"
