@@ -2,6 +2,14 @@
 
 Format 0.1 was a draft until the Day 7 review; it is frozen from 2026-12-01 (tag `v0.1.0`). Changes to fields or their meaning come as a new version.
 
+## 2026-12-05, evening: what the spec says matches what is done (format 0.1.1 unchanged)
+
+- **`id-check`'s claim** narrowed to what it does: a bare ID in any case, with spaces or dashes; an ID inside a sentence, a citation or an address is for DeepFind's lookup, which finds it there (DeepFind's fourth blind read).
+- **`method.preregistered` for ClinicalTrials.gov** has its own mapping row: worked out from the registry's first-submitted and start dates; the next mapping says so in `source.changes` and keeps both dates.
+- **`original_labels`** keeps the source's codes with only markup and HTML escapes removed, as `source.changes` says (it read "kept as they were").
+- **The claim row** gives mapping 0.12's wordings ("In the trial \"<title>\", <treatment> …"); the "In <condition>" ones are 0.10's.
+- **`LICENSE`** is CC0 1.0's full legal text, so it is recognised as CC0; the README says records are not covered.
+
 ## 2026-12-05, later: format 0.1.1; the examples' IDs are never issued; id-check reads an ID as the lookup does
 
 - **0.1.1.** The two ID-check changes of 5 Dec (check digits 00, 01 and 99 fail; running number 0 refused) change no field, value or meaning, but IDs that passed before now fail, so they are a new patch version, 0.1.1, not "0.1 unchanged" as the two entries below first said. `SPEC.md`'s status line says so.

@@ -33,7 +33,7 @@ python nrr.py validate examples/*.json
 python nrr.py id-check DF000000000389
 ```
 
-`id-check` says only whether an ID is well formed (exit code 0) or not (1), never whether it was issued: ask the issuer for that (DeepFind: `https://deepfind.com/lookup?id=<ID>.json`). It reads an ID as DeepFind's lookup does (any case, spaces or dashes) and says how it read it.
+`id-check` says only whether an ID is well formed (exit code 0) or not (1), never whether it was issued: ask the issuer for that (DeepFind: `https://deepfind.com/lookup?id=<ID>.json`). It reads a bare ID in any case, with spaces or dashes, and says how it read it; for an ID inside a sentence, a citation or an address, ask DeepFind's lookup, which finds it there.
 
 The validator checks a record against the schema and then checks what a schema cannot:
 
@@ -53,7 +53,7 @@ The validator checks a record against the schema and then checks what a schema c
 
 ## Use it
 
-The format, schema and code are released under [CC0](LICENSE): copy, change or adopt them without asking.
+The format, schema and code are released under [CC0](LICENSE) (the file is CC0 1.0's full legal text): copy, change or adopt them without asking. The CC0 dedication does not cover records, including the examples in `examples/`: each states its own licence in `record_licence` and its source's terms in `source.licence`.
 
 Records published by DeepFind are **CC BY 4.0**: reuse them freely, including commercially and for training AI models, and credit each one by its ID and link (for example "DeepFind record DF000000000389, https://deepfind.com/r/DF000000000389"). The licence covers what DeepFind adds; content taken from a source stays under that source's terms, which every record states in `source.licence`.
 
