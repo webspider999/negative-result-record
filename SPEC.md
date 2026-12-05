@@ -15,7 +15,7 @@ One attempt is never split into several records about the same claim. A replicat
 - The format is called **Negative Result Record**. The name is neutral on purpose: another project can adopt it without carrying the DeepFind brand. No abbreviation: WASTE already uses "NRR" for a submission type and Null Registry calls its schema "NRS".
 - The **IDs** carry the DeepFind name and only DeepFind issues them.
 - The **format** (this text, the schema and the code) is **CC0**: anyone may copy, change or adopt it without asking.
-- **Records** that DeepFind publishes are **CC BY 4.0** (`record_licence`): anyone may copy, change and reuse them, including commercially and for training AI models, as long as they credit the record by its ID and address, for example "DeepFind record DF000000000195, https://deepfind.com/r/DF000000000195".
+- **Records** that DeepFind publishes are **CC BY 4.0** (`record_licence`): anyone may copy, change and reuse them, including commercially and for training AI models, as long as they credit the record by its ID and address, for example "DeepFind record DF000000000389, https://deepfind.com/r/DF000000000389".
 - CC BY 4.0 covers what DeepFind adds: the summary sentence, the classifications and the structure. **Content taken from a source stays under that source's own terms**, given in `source.licence`. DeepFind claims no ownership of a source's data.
 - A source whose terms do not allow this (share-alike, non-commercial or no-derivatives) is not taken in as records; the validator refuses such records.
 
@@ -24,17 +24,17 @@ One attempt is never split into several records about the same claim. A replicat
 | | |
 |---|---|
 | Shape | `DF` + 12 digits, for example `DF000000000195` |
-| Digits 1 to 10 | running number (room for 10 billion records) |
+| Digits 1 to 10 | running number, from 1 (0 is never issued; from 9,000,000,000 up drafts and tests only, so room for about 9 billion issued records) |
 | Digits 11 and 12 | check digits, ISO 7064 MOD 97-10 (the method IBAN bank numbers use) |
 | Valid when | the check digits are 98 minus the remainder of (running number × 100) divided by 97, so always 02 to 98; the 12 digits, read as one number, then leave remainder 1 when divided by 97 |
-| Addresses | `deepfind.com/r/DF000000000195` for the page; add `.json` for the data, `.txt` for plain text |
+| Addresses | `deepfind.com/r/DF000000000389` for the page (an issued record); add `.json` for the data, `.txt` for plain text |
 
 Rules:
 
 - An ID is never reused, never changed, and carries no meaning (no field code, no source code, no date).
 - Check digits 00, 01 and 99 never occur. For some running numbers they too leave remainder 1, but ISO 7064 never gives them, so an ID ending in one of them fails the check rather than being a second spelling of a real ID (`DF000000003299` beside `DF000000003202`).
 - The check digits catch a mistyped ID, or one made up by an AI model, before it can point at a different record: every single wrong digit and every swap of two neighbouring digits fails the check, and so do about 99 of every 100 other errors and random numbers (see `tests/`). An ID that passes is only well formed; whether it was issued is for the issuer's ledger to say.
-- A correction raises `version`; earlier versions stay readable. A withdrawn record keeps its page and says why.
+- A correction raises `version`, and each earlier version will stay readable at its own address once the first correction is made (none has been yet). A withdrawn record keeps its page and says why.
 - IDs have been issued since 4 December 2026 (UTC), each with a ledger line saying where its record came from and which checks it passed. The two IDs in this document and in `examples/`, `DF000000000195` (running number 1) and `DF000000000292` (running number 2), are kept for exactly those two records and are never given to anything else.
 - Running numbers from 9,000,000,000 up (IDs starting `DF9`) are reserved for drafts and tests and are never issued, so a draft that gets out can never be mistaken for a real record.
 
@@ -71,7 +71,7 @@ Rules:
 | `performed_by` | always | `humans`, `ai_agent`, `mixed` or `unknown` |
 | `dates` | always | `added`; `result` and `updated` when known |
 | `related` | when known | Other DeepFind records: `same_finding`, `same_claim`, `contradicts`, `supersedes` |
-| `content_hash` | always | SHA-256 of the record body in canonical JSON (RFC 8785), for spotting duplicates and tampering. The ID, address, version, status, licence, dates and related links are left out of the hash, so they can change without changing it |
+| `content_hash` | always | SHA-256 of the record body in canonical JSON (RFC 8785), for spotting duplicates and tampering. The ID, address, version, status, the reason for a withdrawal, the licence, dates and related links are left out of the hash, so they can change without changing it |
 | `withdrawal_reason` | withdrawn records | Why the record was withdrawn |
 
 ## Fixed lists

@@ -321,3 +321,18 @@ def test_outside_evidence_is_never_counted_as_no():
     assert any("counts_against_claim" in e for e in errors(rehash(copy.deepcopy(r))))
     r["counts_against_claim"] = "unclear"
     assert errors(rehash(r)) == []
+
+
+def test_id_check_never_calls_an_unissuable_id_simply_valid():
+    # DeepFind's second blind read, 5 Dec 2026: id-check said "valid" for a draft, a reserved example and number 0
+    assert nrr.id_check_text("DF900002388193").endswith("a draft ID (DF9...), which is never issued or cited")
+    assert "worked examples" in nrr.id_check_text("DF000000000195")
+    assert "running number 0" in nrr.id_check_text("DF000000000098")
+    assert "not proof it was issued" in nrr.id_check_text(nrr.id_make(3))
+    assert nrr.id_check_text("DF000000003299").startswith("DF000000003299 NOT valid")
+
+
+def test_running_number_0_is_refused_in_a_record():
+    r = json.loads((ROOT / "examples" / "stopped-trial.json").read_text())
+    r["id"], r["url"] = "DF000000000098", "https://deepfind.com/r/DF000000000098"
+    assert any("running number 0" in e for e in nrr.validate(r)[0])

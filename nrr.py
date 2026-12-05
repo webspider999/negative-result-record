@@ -3,7 +3,7 @@
 
 Usage:
   python nrr.py validate FILE [FILE ...]   check records (exit 1 if any fails)
-  python nrr.py id-check DF000000000195    check one ID
+  python nrr.py id-check DF000000000389    check one ID: well formed or not (never proof it was issued)
   python nrr.py id-make 1                  build the ID for a running number
   python nrr.py hash FILE                  print the content hash of a record
 """
@@ -106,6 +106,27 @@ def _schema() -> Draft202012Validator:
     return Draft202012Validator(json.loads(SCHEMA_PATH.read_text(encoding="utf-8")))
 
 
+EXAMPLE_IDS = ("DF000000000195", "DF000000000292")   # running numbers 1 and 2, kept for this repository's two examples
+
+
+def id_check_text(df_id: str) -> str:
+    """What id-check says. Passing the check means only that the ID is well formed: whether it was issued is for the
+    issuer's ledger (DeepFind: https://deepfind.com/lookup?id=<ID>.json). Found 5 Dec 2026 by DeepFind's second blind
+    read: it said plain "valid" for a draft, a reserved example and running number 0, none of them a record."""
+    if not id_valid(df_id):
+        return f"{df_id} NOT valid: it fails the ID check (mistyped or invented)"
+    n = int(df_id[2:12])
+    if n == 0:
+        note = "running number 0, which is never issued"
+    elif n >= DRAFT_FROM:
+        note = "a draft ID (DF9...), which is never issued or cited"
+    elif df_id in EXAMPLE_IDS:
+        note = "kept for one of this repository's two worked examples; issued only to exactly that record"
+    else:
+        note = "not proof it was issued: only the issuer's ledger says that"
+    return f"{df_id} well formed; {note}"
+
+
 def validate(record: dict) -> tuple[list[str], list[str]]:
     """Return (errors, warnings). A record is valid when errors is empty."""
     errors, warnings = [], []
@@ -118,6 +139,8 @@ def validate(record: dict) -> tuple[list[str], list[str]]:
     rid = record.get("id")
     if isinstance(rid, str) and ID_RE.fullmatch(rid) and not id_valid(rid):
         errors.append("id: check digits do not match (mistyped or invented ID)")
+    if isinstance(rid, str) and ID_RE.fullmatch(rid) and int(rid[2:12]) == 0:
+        errors.append("id: running number 0 is never issued")
     if isinstance(rid, str) and record.get("url") not in (None, URL_PREFIX + rid) and isinstance(record.get("url"), str):
         errors.append("url: must be " + URL_PREFIX + rid)
 
@@ -169,9 +192,8 @@ def main(argv: list[str]) -> int:
         return 2
     cmd, args = argv[0], argv[1:]
     if cmd == "id-check":
-        ok = id_valid(args[0])
-        print(args[0], "valid" if ok else "NOT valid")
-        return 0 if ok else 1
+        print(id_check_text(args[0]))
+        return 0 if id_valid(args[0]) else 1
     if cmd == "id-make":
         print(id_make(int(args[0])))
         return 0
