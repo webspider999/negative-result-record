@@ -2,6 +2,12 @@
 
 Format 0.1 was a draft until the Day 7 review; it is frozen from 2026-12-01 (tag `v0.1.0`). Changes to fields or their meaning come as a new version.
 
+## 2026-12-05, night: id-check's exit code; the README gives the status; the docs are approved (part of 0.1.1)
+
+- **`id-check` exits 3** for an ID that is well formed but never a record's: running number 0, a draft (`DF9...`), a worked example's ID. It exited 0 for all three, so a script that trusted the exit code took them for citable IDs (DeepFind's lesson audit, F06). 0 and 1 mean what they did. Test: `test_id_check_exit_codes_say_whether_an_id_can_be_a_records`.
+- **The README's status** said "0.1, frozen on 2026-12-01" and never 0.1.1; it now says 0.1.1 and that records say `"format_version": "0.1"`.
+- **`README.md`, `SPEC.md`, `AGENTS.md` and `LICENSE` are approved texts** (`tests/approved-docs.json`): a change to one fails the tests until it is approved in the same commit (`python tests/test_docs.py --approve`), so it shows as a reviewed change. A false sentence added to SPEC had passed every check (the audit's F04).
+
 ## 2026-12-05, evening: what the spec says matches what is done (format 0.1.1 unchanged)
 
 - **`id-check`'s claim** narrowed to what it does: a bare ID in any case, with spaces or dashes; an ID inside a sentence, a citation or an address is for DeepFind's lookup, which finds it there (DeepFind's fourth blind read).

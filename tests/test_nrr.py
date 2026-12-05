@@ -344,3 +344,19 @@ def test_id_check_reads_an_id_as_the_lookup_does():
     assert nrr.id_check_text("DF 0000 0000 0389").startswith("DF 0000 0000 0389 (read as DF000000000389) well formed")
     assert "not shaped like an ID" in nrr.id_check_text("DF00000000038")
     assert nrr.main(["id-check", "df000000000389"]) == 0 and nrr.main(["id-check", "DF000000000388"]) == 1
+
+
+def test_id_check_exit_codes_say_whether_an_id_can_be_a_records():
+    # DeepFind's lesson audit, 5 Dec 2026 (F06): id-check exited 0 for running number 0, a draft and a worked example's ID,
+    # so a script trusting the exit code took them for citable IDs
+    import subprocess
+    import sys
+    from pathlib import Path
+    here = Path(nrr.__file__).resolve().parent
+
+    def code(x):
+        return subprocess.run([sys.executable, str(here / "nrr.py"), "id-check", x], capture_output=True).returncode
+    assert code(nrr.id_make(3)) == 0 and code("df 0000 0000 0389") == 0
+    assert code("DF000000003299") == 1 and code("DF12") == 1
+    assert code("DF000000000098") == 3 and code("DF900002388193") == 3
+    assert code("DF000000000195") == 3 and code("DF000000000292") == 3

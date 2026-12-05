@@ -3,7 +3,8 @@
 
 Usage:
   python nrr.py validate FILE [FILE ...]   check records (exit 1 if any fails)
-  python nrr.py id-check DF000000000389    check one ID: well formed (exit 0) or not (exit 1); never proof it was issued
+  python nrr.py id-check DF000000000389    check one ID: exit 0 well formed, 1 not, 3 well formed but never a record's
+                                           (running number 0, a draft DF9..., a worked example's ID); never proof of issue
   python nrr.py id-make 1                  build the ID for a running number
   python nrr.py hash FILE                  print the content hash of a record
 """
@@ -132,6 +133,17 @@ def id_check_text(df_id: str) -> str:
     return f"{raw}{read} well formed; {note}"
 
 
+def id_check_code(df_id: str) -> int:
+    """id-check's exit code: 0 well formed (whether it was issued is for the issuer's ledger), 1 not well formed, 3 well
+    formed but never a record's ID: running number 0, a draft, a worked example's ID (DeepFind's lesson audit, 5 Dec 2026:
+    a script trusting the exit code took all three for citable IDs)."""
+    df_id = re.sub(r"[\s\-\u2010-\u2015\u2212]", "", df_id).upper()
+    if not id_valid(df_id):
+        return 1
+    n = int(df_id[2:12])
+    return 3 if n == 0 or n >= DRAFT_FROM or df_id in EXAMPLE_IDS else 0
+
+
 def validate(record: dict) -> tuple[list[str], list[str]]:
     """Return (errors, warnings). A record is valid when errors is empty."""
     errors, warnings = [], []
@@ -198,7 +210,7 @@ def main(argv: list[str]) -> int:
     cmd, args = argv[0], argv[1:]
     if cmd == "id-check":
         print(id_check_text(args[0]))
-        return 0 if id_valid(re.sub(r"[\s\-\u2010-\u2015\u2212]", "", args[0]).upper()) else 1
+        return id_check_code(args[0])
     if cmd == "id-make":
         print(id_make(int(args[0])))
         return 0
