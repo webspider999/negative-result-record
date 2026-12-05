@@ -2,7 +2,15 @@
 
 Format 0.1 was a draft until the Day 7 review; it is frozen from 2026-12-01 (tag `v0.1.0`). Changes to fields or their meaning come as a new version.
 
-## 2026-12-05: id-check says what passing means; running number 0 refused; examples point at an issued record (format 0.1 unchanged)
+## 2026-12-05, later: format 0.1.1; the examples' IDs are never issued; id-check reads an ID as the lookup does
+
+- **0.1.1.** The two ID-check changes of 5 Dec (check digits 00, 01 and 99 fail; running number 0 refused) change no field, value or meaning, but IDs that passed before now fail, so they are a new patch version, 0.1.1, not "0.1 unchanged" as the two entries below first said. `SPEC.md`'s status line says so.
+- **`DF000000000195` and `DF000000000292` are never issued** (Web, 5 Dec). They were kept for DeepFind's records of the two worked examples' studies, but that record would hold what DeepFind's mapper writes, not the example in this spec that a model may have learned. Now no real record ever carries them; DeepFind's records of those studies get ordinary IDs. `SPEC.md`, `README.md`, `AGENTS.md` and `id-check` say so.
+- **`id-check` reads an ID as DeepFind's lookup does** (any case, spaces, dashes) and says how it read it; it called `df000000000389` invented. Its exit codes are documented: 0 well formed, 1 not, never proof of issue.
+- **`SPEC.md`:** serving earlier versions is not built yet (built before the first correction); the ClinicalTrials.gov `source.licence` row says "terms and conditions", as the records do.
+- Found by DeepFind's third blind read of its site (5 Dec). Test: `test_id_check_reads_an_id_as_the_lookup_does`.
+
+## 2026-12-05: id-check says what passing means; running number 0 refused; examples point at an issued record (part of 0.1.1)
 
 - **`id-check` never prints a bare "valid".** Passing the check means an ID is well formed, not that it was issued. It now says "well formed; not proof it was issued" for an ordinary number, and names a draft (`DF9...`, never issued or cited), running number 0 (never issued) and the two worked examples' IDs (kept for exactly those records). It had printed "valid" for all of these, and DeepFind's store tells AI agents to use it. A failed ID prints "NOT valid: it fails the ID check".
 - **A record whose ID has running number 0 is refused** by the validator; `id_make` never made one.
@@ -11,7 +19,7 @@ Format 0.1 was a draft until the Day 7 review; it is frozen from 2026-12-01 (tag
 - **Pinned:** `requirements.txt` to exact versions (jsonschema 4.26.0, rfc8785 0.1.4) and the test workflow's actions to commits.
 - Tests: `test_id_check_never_calls_an_unissuable_id_simply_valid`, `test_running_number_0_is_refused_in_a_record`. Found by DeepFind's second blind read of its site (5 Dec).
 
-## 2026-12-05: check digits 00, 01 and 99 fail the check (a validator fix; format 0.1 unchanged)
+## 2026-12-05: check digits 00, 01 and 99 fail the check (a validator fix; part of 0.1.1)
 
 - **`id_valid` follows ISO 7064 exactly.** It tested only that the 12 digits leave remainder 1 when divided by 97. For some running numbers check digits 00, 01 or 99 do too, though ISO 7064 MOD 97-10 never gives them (it gives 02 to 98, as `id_make` writes them), so `DF000000003299` passed beside the issued `DF000000003202`: a second spelling of a real ID, which a model could cite as a different record. Seven such spellings of DeepFind's first 240 IDs passed. `id_valid` now also requires the check digits to be the ones the running number gives; `SPEC.md` says so in "Valid when" and in its rules. No issued or example ID changes: every one was made by `id_make`. Test: `test_check_digits_00_01_99_fail`, every check pair of running numbers 0 to 29,999. Found by DeepFind's blind read of its site (4 Dec).
 

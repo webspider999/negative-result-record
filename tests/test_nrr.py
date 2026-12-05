@@ -326,7 +326,7 @@ def test_outside_evidence_is_never_counted_as_no():
 def test_id_check_never_calls_an_unissuable_id_simply_valid():
     # DeepFind's second blind read, 5 Dec 2026: id-check said "valid" for a draft, a reserved example and number 0
     assert nrr.id_check_text("DF900002388193").endswith("a draft ID (DF9...), which is never issued or cited")
-    assert "worked examples" in nrr.id_check_text("DF000000000195")
+    assert "worked examples" in nrr.id_check_text("DF000000000195") and "never issued" in nrr.id_check_text("DF000000000195")
     assert "running number 0" in nrr.id_check_text("DF000000000098")
     assert "not proof it was issued" in nrr.id_check_text(nrr.id_make(3))
     assert nrr.id_check_text("DF000000003299").startswith("DF000000003299 NOT valid")
@@ -336,3 +336,11 @@ def test_running_number_0_is_refused_in_a_record():
     r = json.loads((ROOT / "examples" / "stopped-trial.json").read_text())
     r["id"], r["url"] = "DF000000000098", "https://deepfind.com/r/DF000000000098"
     assert any("running number 0" in e for e in nrr.validate(r)[0])
+
+
+def test_id_check_reads_an_id_as_the_lookup_does():
+    # third blind read, 5 Dec 2026: a lower-case real ID was called "invented"
+    assert nrr.id_check_text("df000000000389") == "df000000000389 (read as DF000000000389) well formed; not proof it was issued: only the issuer's ledger says that"
+    assert nrr.id_check_text("DF 0000 0000 0389").startswith("DF 0000 0000 0389 (read as DF000000000389) well formed")
+    assert "not shaped like an ID" in nrr.id_check_text("DF00000000038")
+    assert nrr.main(["id-check", "df000000000389"]) == 0 and nrr.main(["id-check", "DF000000000388"]) == 1

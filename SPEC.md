@@ -1,6 +1,6 @@
 # Negative Result Record: format 0.1
 
-Status: frozen as v0.1 on 2026-12-01, after the review of mapped records from three sources (ClinicalTrials.gov, FORRT, the Null Registry). Fields, values and their meaning do not change within 0.1; a change to them is a new version, logged in `CHANGELOG.md`. The source-mapping tables describe how DeepFind's mappers fill the fields and are updated with them. The machine-checkable version is `schema/negative-result-record-0.1.schema.json`; `nrr.py` checks records against it.
+Status: frozen as v0.1 on 2026-12-01, after the review of mapped records from three sources (ClinicalTrials.gov, FORRT, the Null Registry). Fields, values and their meaning do not change within 0.1; a change to them is a new version, logged in `CHANGELOG.md`. 0.1.1 (5 Dec 2026) changed no field: it made the ID check do exactly what this spec says (check digits 02 to 98 only; running number 0 never issued), so a few IDs that passed before now fail. The source-mapping tables describe how DeepFind's mappers fill the fields and are updated with them. The machine-checkable version is `schema/negative-result-record-0.1.schema.json`; `nrr.py` checks records against it.
 
 ## What it is
 
@@ -34,8 +34,8 @@ Rules:
 - An ID is never reused, never changed, and carries no meaning (no field code, no source code, no date).
 - Check digits 00, 01 and 99 never occur. For some running numbers they too leave remainder 1, but ISO 7064 never gives them, so an ID ending in one of them fails the check rather than being a second spelling of a real ID (`DF000000003299` beside `DF000000003202`).
 - The check digits catch a mistyped ID, or one made up by an AI model, before it can point at a different record: every single wrong digit and every swap of two neighbouring digits fails the check, and so do about 99 of every 100 other errors and random numbers (see `tests/`). An ID that passes is only well formed; whether it was issued is for the issuer's ledger to say.
-- A correction raises `version`, and each earlier version will stay readable at its own address once the first correction is made (none has been yet). A withdrawn record keeps its page and says why.
-- IDs have been issued since 4 December 2026 (UTC), each with a ledger line saying where its record came from and which checks it passed. The two IDs in this document and in `examples/`, `DF000000000195` (running number 1) and `DF000000000292` (running number 2), are kept for exactly those two records and are never given to anything else.
+- A correction raises `version`. Serving earlier versions is not built yet: DeepFind builds it before the first correction, and from then each earlier version stays readable at its own address. A withdrawn record keeps its page and says why.
+- IDs have been issued since 4 December 2026 (UTC), each with a ledger line saying where its record came from and which checks it passed. The two IDs in this document and in `examples/`, `DF000000000195` (running number 1) and `DF000000000292` (running number 2), are the worked examples' IDs and are never issued: a model may have learned the examples, so no real record ever carries those IDs, and DeepFind's records of those two studies get ordinary IDs.
 - Running numbers from 9,000,000,000 up (IDs starting `DF9`) are reserved for drafts and tests and are never issued, so a draft that gets out can never be mistaken for a real record.
 
 ## The fields
@@ -190,7 +190,7 @@ Advice is allowed when it says whose it is. Inside a record, `by` is `source` (t
 | `transferability.scope` | `unknown` unless stated | `unknown` unless stated | Mapped from `transferability.scope`; `transferability.notes` goes to `does_not_apply_when` |
 | `confidence_tier` | `registry`; `published` only once a linked paper is checked to report this trial's result (the registry's own result links are kept in `original_labels`, not trusted on their own) | `published` when the replication report is a journal article or peer-reviewed proceedings: FReD's named venue is a journal, the report's reference does not name it a thesis, working paper, poster or unpublished work, its DOI is not a preprint server's, and OpenAlex does not give it as another kind of work; `registry` otherwise | `deposited`; `reproduced` only with a signed verification record that confirms it, by someone other than the author. The author's own `confidence.level` is kept in `original_labels` and not used |
 | `field` | Medicine | FReD's discipline, one spelling per field; FLoRA has none, so FReD's discipline for the same original paper, else OpenAlex's classification of the original paper, and `source.changes` names which | From the record's domain |
-| `source.licence` | ClinicalTrials.gov terms | CC BY 4.0 | CC0 |
+| `source.licence` | ClinicalTrials.gov terms and conditions | CC BY 4.0 | CC0 |
 | `performed_by` | `humans` | `humans` | From `provenance.author.type` (`agent`, `human`, `mixed`) |
 | `dates.result` | The actual completion date (never an anticipated one) | Year of the replication | Not filled: the registry's `created` is when the record was written, not when the failure happened |
 

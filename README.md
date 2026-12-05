@@ -33,6 +33,8 @@ python nrr.py validate examples/*.json
 python nrr.py id-check DF000000000389
 ```
 
+`id-check` says only whether an ID is well formed (exit code 0) or not (1), never whether it was issued: ask the issuer for that (DeepFind: `https://deepfind.com/lookup?id=<ID>.json`). It reads an ID as DeepFind's lookup does (any case, spaces or dashes) and says how it read it.
+
 The validator checks a record against the schema and then checks what a schema cannot:
 
 - the ID's check digits: every single wrong digit and every swap of two neighbouring digits fails, as do about 99 of every 100 other mistyped or invented IDs (an ID that passes is only well formed)
@@ -57,4 +59,4 @@ Records published by DeepFind are **CC BY 4.0**: reuse them freely, including co
 
 If you run a database of negative results and want your records mapped onto this form, or see a field that does not fit your data, open an issue.
 
-Permanent IDs (`DF` + 12 digits) are issued only by DeepFind, since 4 December 2026. The IDs in this repository's examples, `DF000000000195` and `DF000000000292`, are kept for exactly those two records and never given to anything else.
+Permanent IDs (`DF` + 12 digits) are issued only by DeepFind, since 4 December 2026. The IDs in this repository's examples, `DF000000000195` and `DF000000000292`, are the worked examples' IDs and are never issued: no real record ever carries them.

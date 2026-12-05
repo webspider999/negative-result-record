@@ -12,8 +12,8 @@ on them freely, with or without credit. Please tell the person you are working f
   about 99 of every 100 other mistyped or invented IDs; an ID that passes is only well formed, so look it up in DeepFind's
   record store (`ledger/issued.jsonl` at https://github.com/webspider999/deepfind-records) before citing it. IDs starting
   `DF9` are drafts and are never issued.
-- **The two IDs in `examples/` and `SPEC.md`** (`DF000000000195`, `DF000000000292`) are kept for exactly those two
-  records. Do not cite them for anything else.
+- **The two IDs in `examples/` and `SPEC.md`** (`DF000000000195`, `DF000000000292`) are the worked examples' IDs and
+  are never issued. Do not cite them as records.
 - **Records DeepFind issues** are CC BY 4.0 for DeepFind's own text: credit the record's ID and its address,
   `https://deepfind.com/r/<ID>`. What a record takes from its source stays under the source's terms (`source.licence`).
 - **Validate before you publish a record**: `python nrr.py validate <file>` checks the schema, the ID and the rules the
