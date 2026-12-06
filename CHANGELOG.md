@@ -2,6 +2,12 @@
 
 Format 0.1 was a draft until the Day 7 review; it is frozen from 2026-12-01 (tag `v0.1.0`). Changes to fields or their meaning come as a new version.
 
+## 2026-12-06, round 5, later: the table follows mapping 0.13.1; two promises of 0.13's rows withdrawn
+
+- **The `outcome` row promised an adverse-event table** for a safety claim with no posted safety outcome: DeepFind's fetch does not keep that part of the registry entry (0 of 12,098 entries with results), so no record had one. The row now says what records show.
+- **The `stop_reasons` row** said 0.13 read the registry's other entries as the evidence a stop rests on. A blind read with the entries open (A-93) found that wrong for most trials it moved, and mapping 0.13.1 reads only what the stop's own reason names. The row says so, and that 0.13 did otherwise.
+- **The `claim` row** adds 0.13.1's limits on "the combination of" and "compared with". No field, value or rule of the format changed.
+
 ## 2026-12-06, round 5: the source-mapping table follows ClinicalTrials.gov mapping 0.13 (format stays 0.1.4)
 
 - **`claim`, `outcome`, `stop_reasons` rows** say what mapping 0.13 does: every treatment named; "the combination of" where one arm gives them together; what a head-to-head trial compared with; an operation given with the drugs a safety stop names; a cohort's stop scoped to its arm; twins told apart by their official title; the posted result for the outcome the claim names, or saying it is not; the adverse-event table for a safety claim with no posted safety outcome; a stop that the registry's other entries show may be one decision about the drug read as resting on outside evidence (Another Study, `unclear`), as 0.1.3's path for outside evidence allows; a reason naming harm and a lack of effect keeps both. No field, no value and no rule of the format changed; the table only follows the mapper, as format 0.1 allows.
