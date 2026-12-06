@@ -110,25 +110,53 @@ def _schema() -> Draft202012Validator:
 
 EXAMPLE_IDS = ("DF000000000195", "DF000000000292")   # running numbers 1 and 2: the worked examples' IDs, never issued
 
-# How one pasted ID is read, as DeepFind's lookup reads it (sixth blind read, 5 Dec 2026: "DF000000000389." and the ID in
-# quotes, in brackets, in fullwidth digits or with a zero-width space all passed the lookup and failed here, so a script
-# checking with id-check threw away citable IDs). An ID inside a sentence or an address is still the lookup's to find.
+# How a pasted ID is read: exactly as DeepFind's lookup reads it, both held to one list of pasted forms
+# (`tests/pasted-ids.json`; the site's check runs its lookup on the same list). Sixth blind read: quotes, brackets, a full
+# stop, fullwidth digits and a zero-width space failed here and reached the record there; seventh blind read (A-91): so
+# did "#ID", "DeepFind record ID", "ID.json", "ID/v1" and the record's address, after 0.1.2 claimed the same reading.
 _INVISIBLE = dict.fromkeys(map(ord, "\u00ad\u200b\u200c\u200d\u2060\ufeff\u200e\u200f"
                                     "\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069"))
-_OPEN = "\"'\u201c\u201d\u2018\u2019\u00ab\u00bb\u201e\u201a\u2039\u203a([{<*_`"
-_CLOSE = "\"'\u201c\u201d\u2018\u2019\u00ab\u00bb\u201e\u201a\u2039\u203a)]}>.,;:!?*_`"
+_DASHES = dict.fromkeys(map(ord, "\u2010\u2011\u2012\u2013\u2014\u2015\u2212\ufe63\uff0d"), "-")
+# a footnote or exponent mark after an ID is not a 13th digit (A-91: NFKC made "DF000000000389\u00b2" a run of 13)
+SUPERSCRIPTS = dict.fromkeys(map(ord, "\u00b2\u00b3\u00b9\u2070\u2071\u2074\u2075\u2076\u2077\u2078\u2079"
+                                     "\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089"), " ")
+# inside an ID only a space or a dash may stand between two digits, never a line break or a tab
+_SPACED_ID = re.compile(r"DF[ \-]?((?:[0-9][ \-]?){11}[0-9])")
+
+
+def ascii_form(raw: str) -> str:
+    """What was pasted, as plain ASCII where it can be: superscript and subscript digits as spaces, fullwidth letters and
+    digits (NFKC), digits of any script as 0-9, invisible characters dropped, typographic dashes as "-"."""
+    s = unicodedata.normalize("NFKC", (raw or "").translate(SUPERSCRIPTS)).translate(_INVISIBLE).translate(_DASHES)
+    return "".join(str(unicodedata.decimal(ch)) if ch.isdecimal() else ch for ch in s)
+
+
+def id_find(raw: str) -> list:
+    """Every ID in what was pasted, in order, as DeepFind's lookup finds them: DF and 12 digits, a space or dash allowed
+    between any two, never part of a longer run of digits (a 13th digit right after it, or after one more space or dash
+    for an ID written spaced, makes a longer run)."""
+    s = ascii_form(raw).upper()
+    out, end = [], -1
+    for m in _SPACED_ID.finditer(s):
+        spaced = bool(re.search(r"[ \-]", m.group(0)[2:]))
+        nxt = s[m.end():m.end() + 2]
+        if nxt[:1].isdigit() or (spaced and re.match(r"[ \-][0-9]", nxt)):
+            continue
+        if m.start() > 0 and s[m.start() - 1].isdigit() and m.start() != end:
+            continue
+        out.append("DF" + re.sub(r"[ \-]", "", m.group(1)))
+        end = m.end()
+    return out
 
 
 def id_read(raw: str) -> str:
-    """One ID as pasted, read as DeepFind's lookup reads it: NFKC (fullwidth letters and digits), digits of any script as
-    0-9, invisible characters dropped, the quotes, brackets and Markdown marks round it and the punctuation after it
-    dropped, spaces and dashes (any dash, the minus sign) dropped, upper case."""
-    s = unicodedata.normalize("NFKC", raw or "").translate(_INVISIBLE)
-    s = "".join(str(unicodedata.decimal(ch)) if ch.isdecimal() else ch for ch in s)
-    prev = None
-    while s != prev:
-        prev, s = s, s.strip().lstrip(_OPEN).rstrip(_CLOSE)
-    return re.sub(r"[\s\-\u2010-\u2015\u2212]", "", s).upper()
+    """The one ID in what was pasted, as DeepFind's lookup reads it (in a citation, a sentence, an address, Markdown, with
+    an ending or a version after it); when there is none or more than one, what was pasted, plain, which no ID check
+    passes."""
+    found = list(dict.fromkeys(id_find(raw)))
+    if len(found) == 1:
+        return found[0]
+    return re.sub(r"[\s\-]", "", ascii_form(raw)).upper() or "-"
 
 
 def id_check_text(df_id: str) -> str:
@@ -138,6 +166,8 @@ def id_check_text(df_id: str) -> str:
     raw = df_id
     df_id = id_read(raw)                    # as DeepFind's lookup reads it (third and sixth blind reads, 5 Dec)
     read = "" if df_id == raw else f" (read as {df_id})"
+    if len(set(id_find(raw))) > 1:
+        return f"{raw} NOT valid: it holds more than one ID; check one at a time"
     if not ID_RE.fullmatch(df_id):
         return f"{raw} NOT valid: not shaped like an ID, which is DF and 12 digits"
     if not id_valid(df_id):

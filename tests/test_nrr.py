@@ -372,5 +372,53 @@ def test_id_check_reads_a_pasted_id_as_the_lookup_does():
         assert nrr.id_check_code(pasted) == 0, pasted
         assert "(read as DF000000000389) well formed" in nrr.id_check_text(pasted), pasted
     assert nrr.id_check_code('"DF000000000195".') == 3            # a worked example's ID, however it is pasted
-    assert nrr.id_check_code("DF000000000389 2") == 1             # one more digit is not this ID
-    assert nrr.id_check_code("see DF000000000389") == 1           # inside a sentence: the lookup's to find
+
+
+def test_id_check_reads_every_pasted_form_on_the_shared_list_as_the_lookup_does():
+    # seventh blind read (A-91): 0.1.2 claimed the lookup's reading, yet "#ID", "DeepFind record ID", "ID.json", "ID/v1" and
+    # the record's address failed here; one list now holds both sides (the site's check runs its lookup on it)
+    import json
+    from pathlib import Path
+    forms = json.loads((Path(nrr.__file__).resolve().parent / "tests" / "pasted-ids.json").read_text(encoding="utf-8"))["forms"]
+    assert len(forms) > 30
+    for f in forms:
+        if f["id"]:
+            assert nrr.id_read(f["pasted"]) == f["id"] and nrr.id_check_code(f["pasted"]) == 0, f
+        else:
+            assert nrr.id_check_code(f["pasted"]) == 1, f
+    assert "more than one ID" in nrr.id_check_text("DF000000000389 and DF000000000486")
+
+
+def test_the_draft_range_starts_exactly_at_draft_from():
+    # A-91: moving the draft range by one passed every test
+    assert nrr.id_check_code(nrr.id_make(nrr.DRAFT_FROM - 1)) == 0
+    assert nrr.id_check_code(nrr.id_make(nrr.DRAFT_FROM)) == 3
+
+
+def test_the_stop_reason_table_in_the_spec_is_the_one_the_validator_uses():
+    # A-91: "Ethical Reason" moved to "no" in the code while the spec says unclear passed every test
+    import re
+    from pathlib import Path
+    spec = (Path(nrr.__file__).resolve().parent / "SPEC.md").read_text(encoding="utf-8")
+    table = {}
+    for answer, cell in re.findall(r"^\| `(yes|no|unclear)` \| ([^|]+) \|$", spec, re.M):
+        for name in cell.split(";"):
+            table[name.strip()] = answer
+    code = {k: v for k, v in nrr.STOP_REASON_GROUP.items() if v in ("yes", "no", "unclear")}
+    assert table == code
+
+
+def test_a_stop_resting_on_outside_evidence_is_unclear_only_when_the_rules_replace_every_category():
+    # A-91's first finding: the records' version 2 must pass the validator. Format 0.1.3: DeepFind's named rules read the
+    # stop as Another Study, replacing the classifier's categories, never added beside them.
+    import copy
+    import json
+    from pathlib import Path
+    r = json.loads((Path(nrr.__file__).resolve().parent / "examples" / "stopped-trial.json").read_text(encoding="utf-8"))
+    r = copy.deepcopy(r)
+    r.update(stop_reasons=["Another Study"], stop_reasons_by="rules:deepfind-ctgov@0.13", counts_against_claim="unclear")
+    r["content_hash"] = nrr.content_hash(r)
+    assert nrr.validate(r)[0] == []
+    r["stop_reasons"] = ["Another Study", "Negative"]
+    r["content_hash"] = nrr.content_hash(r)
+    assert any("counts_against_claim" in e for e in nrr.validate(r)[0])
