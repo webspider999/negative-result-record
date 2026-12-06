@@ -2,6 +2,10 @@
 
 Format 0.1 was a draft until the Day 7 review; it is frozen from 2026-12-01 (tag `v0.1.0`). Changes to fields or their meaning come as a new version.
 
+## 2026-12-06, round 5: the source-mapping table follows ClinicalTrials.gov mapping 0.13 (format stays 0.1.4)
+
+- **`claim`, `outcome`, `stop_reasons` rows** say what mapping 0.13 does: every treatment named; "the combination of" where one arm gives them together; what a head-to-head trial compared with; an operation given with the drugs a safety stop names; a cohort's stop scoped to its arm; twins told apart by their official title; the posted result for the outcome the claim names, or saying it is not; the adverse-event table for a safety claim with no posted safety outcome; a stop that the registry's other entries show may be one decision about the drug read as resting on outside evidence (Another Study, `unclear`), as 0.1.3's path for outside evidence allows; a reason naming harm and a lack of effect keeps both. No field, no value and no rule of the format changed; the table only follows the mapper, as format 0.1 allows.
+
 ## 2026-12-06, later: format 0.1.4; the validator enforces the spec's named-rules form; pasted addresses decoded
 
 - **The validator enforces what the spec says of named rules**: `stop_reasons_by` of `model:` or `rules:` names a version (`<name>@<version>`), and a named rules' reading of Another Study stands alone, replacing every category of the classifier's. Both passed before (DeepFind's eighth blind read). No issued record changes: all name `model:…@5594f9e5cb21`. Test: `test_named_rules_name_their_version_and_replace_every_category`.
