@@ -1,5 +1,5 @@
 {
- "about": "Pasted forms of one ID and what each is read as. The format's id_read and DeepFind's lookup are both held to this list: the format's tests read every entry, and the site's check_site runs its lookup on every entry (an entry with an id must reach that record; one with id null must reach no record). Add a form here, never to one side alone.",
+ "about": "Pasted forms of one ID and what each is read as. The format's id_read and DeepFind's lookup are both held to this list: the format's tests read every entry, and the site's check_site runs its lookup on every entry (an entry with an id must reach that record; one with id null must reach no record, unless it gives lookup_id: a registry number, which only the lookup maps, to the record of that trial). Every character of the superscript, invisible and dash tables has an entry. Add a form here, never to one side alone.",
  "forms": [
   {
    "pasted": "DF000000000389",
@@ -148,6 +148,207 @@
   {
    "pasted": "DF000000000389 and DF000000000486",
    "id": null
+  },
+  {
+   "pasted": "https://deepfind.com/lookup?id=DF%20000000000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "https://deepfind.com/lookup?id=DF000000%E2%80%8B000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "https://deepfind.com/lookup?id=df%2D0000%2D0000%2D0389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "deepfind.com/lookup?id=%44%46000000000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "https://deepfind.com/lookup?id=DF+0000+0000+0389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389³",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389¹",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389⁰",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389ⁱ",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389⁴",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389⁵",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389⁶",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389⁷",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389⁸",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389⁹",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389₀",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389₁",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389₂",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389₃",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389₄",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389₅",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389₆",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389₇",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389₈",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000000389₉",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000­000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000‌000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000‍000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000‎000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000‏000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000‪000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000‫000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000‬000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000‭000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000‮000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000⁠000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000⁦000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000⁧000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000⁨000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000⁩000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF000000﻿000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF‐000000000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF‑000000000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF‒000000000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF—000000000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF―000000000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF−000000000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF﹣000000000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "DF－000000000389",
+   "id": "DF000000000389"
+  },
+  {
+   "pasted": "NCT00023881",
+   "id": null,
+   "lookup_id": "DF000000000389"
   }
  ]
 }

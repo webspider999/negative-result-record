@@ -381,6 +381,11 @@ def test_id_check_reads_every_pasted_form_on_the_shared_list_as_the_lookup_does(
     from pathlib import Path
     forms = json.loads((Path(nrr.__file__).resolve().parent / "tests" / "pasted-ids.json").read_text(encoding="utf-8"))["forms"]
     assert len(forms) > 30
+    # every character of the tables is on the list, so dropping one fails here and at the lookup (A-92: dropping the
+    # superscript one or the soft hyphen passed every test)
+    pasted = "".join(f["pasted"] for f in forms)
+    for table in (nrr.SUPERSCRIPTS, nrr._INVISIBLE, nrr._DASHES):
+        assert all(chr(c) in pasted for c in table)
     for f in forms:
         if f["id"]:
             assert nrr.id_read(f["pasted"]) == f["id"] and nrr.id_check_code(f["pasted"]) == 0, f
@@ -422,3 +427,18 @@ def test_a_stop_resting_on_outside_evidence_is_unclear_only_when_the_rules_repla
     r["stop_reasons"] = ["Another Study", "Negative"]
     r["content_hash"] = nrr.content_hash(r)
     assert any("counts_against_claim" in e for e in nrr.validate(r)[0])
+
+
+def test_named_rules_name_their_version_and_replace_every_category():
+    # DeepFind's eighth blind read: "rules:" with no version, and Another Study beside Safety by named rules, both validated
+    import copy
+    import json
+    from pathlib import Path
+    r = json.loads((Path(nrr.__file__).resolve().parent / "examples" / "stopped-trial.json").read_text(encoding="utf-8"))
+    for by, reasons, counts, bad in (("rules:deepfind-ctgov", ["Another Study"], "unclear", "names no version"),
+                                     ("rules:deepfind-ctgov@0.13", ["Another Study", "Safety and Side Effects"], "yes",
+                                      "replaces every category")):
+        x = copy.deepcopy(r)
+        x.update(stop_reasons=reasons, stop_reasons_by=by, counts_against_claim=counts)
+        x["content_hash"] = nrr.content_hash(x)
+        assert any(bad in e for e in nrr.validate(x)[0]), (by, reasons)

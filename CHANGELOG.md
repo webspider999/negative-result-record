@@ -2,6 +2,12 @@
 
 Format 0.1 was a draft until the Day 7 review; it is frozen from 2026-12-01 (tag `v0.1.0`). Changes to fields or their meaning come as a new version.
 
+## 2026-12-06, later: format 0.1.4; the validator enforces the spec's named-rules form; pasted addresses decoded
+
+- **The validator enforces what the spec says of named rules**: `stop_reasons_by` of `model:` or `rules:` names a version (`<name>@<version>`), and a named rules' reading of Another Study stands alone, replacing every category of the classifier's. Both passed before (DeepFind's eighth blind read). No issued record changes: all name `model:…@5594f9e5cb21`. Test: `test_named_rules_name_their_version_and_replace_every_category`.
+- **`id-check` decodes a pasted deepfind.com address** (`%20`, `%E2%80%8B`, `%2D`, `%44%46`, `+` for a space, as the search box's own address has it), as the lookup now does. The shared list (`tests/pasted-ids.json`, 87 forms) has an entry for every character of the superscript, invisible and dash tables, so neither side can drop one unseen, and marks a registry number (NCT00023881) as no DeepFind ID for `id-check` and as its record for the lookup, which alone holds the issued records.
+- **The claims narrowed**: "exactly as the lookup does" is said of DeepFind IDs only; "0.1.3 changed no meaning" now reads "no field and no value", since 0.1.3 widened what named rules may read.
+
 ## 2026-12-06: format 0.1.3; id-check reads exactly as the lookup does; the path for outside evidence
 
 - **0.1.3: `id-check` finds the ID in what is pasted exactly as DeepFind's lookup does** (`id_find`, `id_read`, `ascii_form`): 0.1.2 claimed this, yet `#DF000000000389`, `DeepFind record DF000000000389` (the site's own credit form), `DF000000000389.json`, `DF000000000389/v1` and the record's address exited 1 while the lookup reached the record (DeepFind's seventh blind read). A footnote or exponent mark after an ID (`DF000000000389²`) is a separator, not a 13th digit, here and at the lookup. Both are held to one list, `tests/pasted-ids.json` (37 forms); the site's check runs its lookup on the same list. A value holding two different IDs is not one ID. Test: `test_id_check_reads_every_pasted_form_on_the_shared_list_as_the_lookup_does`.

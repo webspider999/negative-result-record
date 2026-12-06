@@ -1,11 +1,11 @@
 {
  "about": "SHA-256 of each document as last approved; see tests/test_docs.py.",
  "docs": {
-  "README.md": "a03442c608b8e9aa5e6331d501916dc6108addc895c8c0e5d4add520b4f3138f",
-  "SPEC.md": "f94d5f7f01732675ae54d360221e742a639c0e67bc7a7f8a4408843428480bbf",
-  "AGENTS.md": "a8ae7394fd324260b7c06cdc159465cf522a31c5eeb23e0414547ce9de0ddc5b",
+  "README.md": "0963af9cee870adbbcebdf780e91aafa5b2c7bcac58e1cf93711c828f79d6541",
+  "SPEC.md": "6cf931a6e1004eeda3167b9c1a349af2218c4abdecc8bb0b69a190220a0a1d40",
+  "AGENTS.md": "4ca6db60d6881706468bbd653eeff1cd49073b6869d64748ccf226d812704ba0",
   "LICENSE": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
-  "CHANGELOG.md": "8456c490aaf11401a68675554b5d16141cbc63f0d326e842a934071c79e620af",
+  "CHANGELOG.md": "619f2f25d938342a4e45a890cf81bb81b6b790bbf8d4e721c4e47c4048843bd2",
   "schema/negative-result-record-0.1.schema.json": "b8e3b0c22267ee18478e8229ae6d342f12e002b7579583365e952c45349f38e0"
  }
 }

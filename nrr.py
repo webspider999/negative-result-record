@@ -15,6 +15,7 @@ import json
 import re
 import sys
 import unicodedata
+from urllib.parse import unquote_plus
 from pathlib import Path
 
 import rfc8785
@@ -124,10 +125,23 @@ SUPERSCRIPTS = dict.fromkeys(map(ord, "\u00b2\u00b3\u00b9\u2070\u2071\u2074\u207
 _SPACED_ID = re.compile(r"DF[ \-]?((?:[0-9][ \-]?){11}[0-9])")
 
 
+# an address pasted whole carries its value percent-encoded, a space as "+" (A-92: "?id=DF+0000+0000+0389", the search
+# box's own address, and "%44%46…" were read as nothing)
+_ADDRESS_VALUE = re.compile(r"(?i)((?:https?://)?(?:www\.)?deepfind\.com/(?:lookup|r)\S*|[?&]id=\S*)")
+
+
+def decode_addresses(raw: str) -> str:
+    """Each deepfind.com address (or "?id=" value) in what was pasted, percent-decoded, "+" as a space."""
+    return _ADDRESS_VALUE.sub(lambda m: unquote_plus(m.group(0)) if re.search(r"%[0-9A-Fa-f]{2}|\+", m.group(0))
+                              else m.group(0), raw or "")
+
+
 def ascii_form(raw: str) -> str:
-    """What was pasted, as plain ASCII where it can be: superscript and subscript digits as spaces, fullwidth letters and
-    digits (NFKC), digits of any script as 0-9, invisible characters dropped, typographic dashes as "-"."""
-    s = unicodedata.normalize("NFKC", (raw or "").translate(SUPERSCRIPTS)).translate(_INVISIBLE).translate(_DASHES)
+    """What was pasted, as plain ASCII where it can be: deepfind.com addresses decoded, superscript and subscript digits as
+    spaces, fullwidth letters and digits (NFKC), digits of any script as 0-9, invisible characters dropped, typographic
+    dashes as "-"."""
+    s = decode_addresses(raw or "")
+    s = unicodedata.normalize("NFKC", s.translate(SUPERSCRIPTS)).translate(_INVISIBLE).translate(_DASHES)
     return "".join(str(unicodedata.decimal(ch)) if ch.isdecimal() else ch for ch in s)
 
 
@@ -226,6 +240,14 @@ def validate(record: dict) -> tuple[list[str], list[str]]:
         errors.append(
             f"counts_against_claim: stop reasons {reasons} mean '{expected}', record says '{counts}'"
         )
+    # what the spec says of named rules, enforced (DeepFind's eighth blind read: both passed)
+    by = record.get("stop_reasons_by")
+    if isinstance(by, str) and by.startswith(("model:", "rules:")) and not re.fullmatch(r"(model|rules):[^\s@]+@[^\s@]+", by):
+        errors.append(f"stop_reasons_by: {by!r} names no version; the spec asks for '<model or rules>:<name>@<version>'")
+    if isinstance(by, str) and by.startswith("rules:") and isinstance(reasons, list) and "Another Study" in reasons \
+            and len(reasons) > 1:
+        errors.append("stop_reasons: a named rules' reading of Another Study replaces every category of the classifier's, "
+                      f"never stands beside them ({reasons})")
 
     stated = record.get("content_hash")
     if isinstance(stated, str) and re.fullmatch(r"sha256:[0-9a-f]{64}", stated):

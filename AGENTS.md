@@ -10,8 +10,9 @@ with or without credit. The example records in `examples/` are records like any 
   DeepFind issued under it.
 - **An ID is checked, never guessed.** Its last two digits are check digits (ISO 7064 MOD 97-10): `python nrr.py id-check
   <ID>` says whether an ID is well formed (exit 0), not (1), or well formed but never a record's (3: running number 0, a
-  draft, a worked example's ID). It finds the ID in what is pasted exactly as DeepFind's lookup does (a sentence, a
-  citation, an address, any case or spacing; the list both are held to is `tests/pasted-ids.json`). Every single wrong digit and every swap of two neighbouring digits fails, as do
+  draft, a worked example's ID). It finds a DeepFind ID in what is pasted as DeepFind's lookup does (a sentence, a
+  citation, an address, any case or spacing; the list both are held to is `tests/pasted-ids.json`); a registry number is
+  the lookup's alone to map. Every single wrong digit and every swap of two neighbouring digits fails, as do
   about 99 of every 100 other mistyped or invented IDs; an ID that passes is only well formed, so look it up in DeepFind's
   record store (`ledger/issued.jsonl` at https://github.com/webspider999/deepfind-records) before citing it. IDs starting
   `DF9` are drafts and are never issued.
