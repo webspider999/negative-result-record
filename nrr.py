@@ -14,6 +14,7 @@ import hashlib
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 import rfc8785
@@ -109,13 +110,33 @@ def _schema() -> Draft202012Validator:
 
 EXAMPLE_IDS = ("DF000000000195", "DF000000000292")   # running numbers 1 and 2: the worked examples' IDs, never issued
 
+# How one pasted ID is read, as DeepFind's lookup reads it (sixth blind read, 5 Dec 2026: "DF000000000389." and the ID in
+# quotes, in brackets, in fullwidth digits or with a zero-width space all passed the lookup and failed here, so a script
+# checking with id-check threw away citable IDs). An ID inside a sentence or an address is still the lookup's to find.
+_INVISIBLE = dict.fromkeys(map(ord, "\u00ad\u200b\u200c\u200d\u2060\ufeff\u200e\u200f"
+                                    "\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069"))
+_OPEN = "\"'\u201c\u201d\u2018\u2019\u00ab\u00bb\u201e\u201a\u2039\u203a([{<*_`"
+_CLOSE = "\"'\u201c\u201d\u2018\u2019\u00ab\u00bb\u201e\u201a\u2039\u203a)]}>.,;:!?*_`"
+
+
+def id_read(raw: str) -> str:
+    """One ID as pasted, read as DeepFind's lookup reads it: NFKC (fullwidth letters and digits), digits of any script as
+    0-9, invisible characters dropped, the quotes, brackets and Markdown marks round it and the punctuation after it
+    dropped, spaces and dashes (any dash, the minus sign) dropped, upper case."""
+    s = unicodedata.normalize("NFKC", raw or "").translate(_INVISIBLE)
+    s = "".join(str(unicodedata.decimal(ch)) if ch.isdecimal() else ch for ch in s)
+    prev = None
+    while s != prev:
+        prev, s = s, s.strip().lstrip(_OPEN).rstrip(_CLOSE)
+    return re.sub(r"[\s\-\u2010-\u2015\u2212]", "", s).upper()
+
 
 def id_check_text(df_id: str) -> str:
     """What id-check says. Passing the check means only that the ID is well formed: whether it was issued is for the
     issuer's ledger (DeepFind: https://deepfind.com/lookup?id=<ID>.json). Found 5 Dec 2026 by DeepFind's second blind
     read: it said plain "valid" for a draft, a reserved example and running number 0, none of them a record."""
     raw = df_id
-    df_id = re.sub(r"[\s\-\u2010-\u2015\u2212]", "", raw).upper()   # as DeepFind's lookup reads it (third blind read, 5 Dec)
+    df_id = id_read(raw)                    # as DeepFind's lookup reads it (third and sixth blind reads, 5 Dec)
     read = "" if df_id == raw else f" (read as {df_id})"
     if not ID_RE.fullmatch(df_id):
         return f"{raw} NOT valid: not shaped like an ID, which is DF and 12 digits"
@@ -137,7 +158,7 @@ def id_check_code(df_id: str) -> int:
     """id-check's exit code: 0 well formed (whether it was issued is for the issuer's ledger), 1 not well formed, 3 well
     formed but never a record's ID: running number 0, a draft, a worked example's ID (DeepFind's lesson audit, 5 Dec 2026:
     a script trusting the exit code took all three for citable IDs)."""
-    df_id = re.sub(r"[\s\-\u2010-\u2015\u2212]", "", df_id).upper()
+    df_id = id_read(df_id)
     if not id_valid(df_id):
         return 1
     n = int(df_id[2:12])

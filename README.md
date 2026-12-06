@@ -4,7 +4,7 @@ One open format for writing down something that was tried and did not work, so a
 
 Science records what worked and mostly discards what did not. The failures that do get recorded sit in separate places with separate layouts: trial registries, replication databases, agent logs, null-result journals. This format is one form they can all be written on.
 
-**Status: 0.1.1.** Format 0.1 was frozen on 2026-12-01 after a review of mapped records from three sources; 0.1.1 (5 Dec 2026) changed no field, value or meaning: it made the ID check do exactly what the spec says, so a few IDs that passed before now fail ([`CHANGELOG.md`](CHANGELOG.md)). Records say `"format_version": "0.1"`. Changes to fields or their meaning come as a new version. Maintained by [DeepFind](https://deepfind.com).
+**Status: 0.1.2.** Format 0.1 was frozen on 2026-12-01 after a review of mapped records from three sources; 0.1.1 and 0.1.2 (5 Dec 2026) changed no field, value or meaning: 0.1.1 made the ID check do exactly what the spec says, so a few IDs that passed before now fail, and 0.1.2 made `id-check` read one pasted ID as DeepFind's lookup does ([`CHANGELOG.md`](CHANGELOG.md)). Records say `"format_version": "0.1"`. Changes to fields or their meaning come as a new version. Maintained by [DeepFind](https://deepfind.com).
 
 ## What a record looks like
 
@@ -33,7 +33,7 @@ python nrr.py validate examples/*.json
 python nrr.py id-check DF000000000389
 ```
 
-`id-check` says whether an ID is well formed (exit code 0), not (1), or well formed but never a record's ID (3: running number 0, a draft `DF9...`, a worked example's ID), never whether it was issued: ask the issuer for that (DeepFind: `https://deepfind.com/lookup?id=<ID>.json`). It reads a bare ID in any case, with spaces or dashes, and says how it read it; for an ID inside a sentence, a citation or an address, ask DeepFind's lookup, which finds it there.
+`id-check` says whether an ID is well formed (exit code 0), not (1), or well formed but never a record's ID (3: running number 0, a draft `DF9...`, a worked example's ID), never whether it was issued: ask the issuer for that (DeepFind: `https://deepfind.com/lookup?id=<ID>.json`). It reads one ID as pasted, as DeepFind's lookup does (any case, spaces or dashes, the quotes, brackets or Markdown marks round it, punctuation after it, fullwidth or other-script digits, invisible characters), and says how it read it; for an ID inside a sentence, a citation or an address, ask DeepFind's lookup, which finds it there.
 
 The validator checks a record against the schema and then checks what a schema cannot:
 

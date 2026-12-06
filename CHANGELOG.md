@@ -2,6 +2,13 @@
 
 Format 0.1 was a draft until the Day 7 review; it is frozen from 2026-12-01 (tag `v0.1.0`). Changes to fields or their meaning come as a new version.
 
+## 2026-12-05, late night: format 0.1.2; id-check reads a pasted ID as the lookup does; the schema and this log are approved
+
+- **0.1.2: `id-check` reads one pasted ID as DeepFind's lookup does** (`id_read`): NFKC (fullwidth letters and digits), digits of any script, invisible characters dropped, the quotes, brackets and Markdown marks round it and the punctuation after it dropped. `"DF000000000389"`, `DF000000000389.` and the ID with a zero-width space all reached the record at the lookup and failed here (exit 1), so a script checking with `id-check` threw away citable IDs (DeepFind's sixth blind read). No field changed; IDs pasted that way now pass, so it is a patch version. Test: `test_id_check_reads_a_pasted_id_as_the_lookup_does`.
+- **`AGENTS.md`** said the examples are CC0; they are records under CC BY 4.0, as each says in `record_licence` and as the README said.
+- **`SPEC.md`'s status line** now says 0.1.1 also gave `id-check` exit code 3, and what 0.1.2 changed.
+- **The schema and `CHANGELOG.md` are approved texts too** (`tests/approved-docs.json`): a changed enum in the schema or a changed entry here passed every check (the sixth blind read's damages).
+
 ## 2026-12-05, night: id-check's exit code; the README gives the status; the docs are approved (part of 0.1.1)
 
 - **`id-check` exits 3** for an ID that is well formed but never a record's: running number 0, a draft (`DF9...`), a worked example's ID. It exited 0 for all three, so a script that trusted the exit code took them for citable IDs (DeepFind's lesson audit, F06). 0 and 1 mean what they did. Test: `test_id_check_exit_codes_say_whether_an_id_can_be_a_records`.

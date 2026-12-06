@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOCS = ("README.md", "SPEC.md", "AGENTS.md", "LICENSE")
+DOCS = ("README.md", "SPEC.md", "AGENTS.md", "LICENSE", "CHANGELOG.md", "schema/negative-result-record-0.1.schema.json")
 APPROVED = Path(__file__).resolve().parent / "approved-docs.json"
 
 

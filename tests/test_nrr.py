@@ -360,3 +360,17 @@ def test_id_check_exit_codes_say_whether_an_id_can_be_a_records():
     assert code("DF000000003299") == 1 and code("DF12") == 1
     assert code("DF000000000098") == 3 and code("DF900002388193") == 3
     assert code("DF000000000195") == 3 and code("DF000000000292") == 3
+
+
+def test_id_check_reads_a_pasted_id_as_the_lookup_does():
+    # DeepFind's sixth blind read, 5 Dec 2026: these all reached the record at DeepFind's lookup and failed id-check (exit
+    # 1), so a script checking IDs with id-check threw away citable ones
+    for pasted in ("DF000000000389.", '"DF000000000389"', "(DF000000000389)", "`DF000000000389`", "“DF000000000389”",
+                   "DF000000000389,", "**DF000000000389**", "ＤＦ０００００００００３８９",
+                   "DF000000​000389", "DF–000000000389", "DF٠٠٠٠٠٠٠٠٠٣٨٩"):
+        assert nrr.id_read(pasted) == "DF000000000389", pasted
+        assert nrr.id_check_code(pasted) == 0, pasted
+        assert "(read as DF000000000389) well formed" in nrr.id_check_text(pasted), pasted
+    assert nrr.id_check_code('"DF000000000195".') == 3            # a worked example's ID, however it is pasted
+    assert nrr.id_check_code("DF000000000389 2") == 1             # one more digit is not this ID
+    assert nrr.id_check_code("see DF000000000389") == 1           # inside a sentence: the lookup's to find

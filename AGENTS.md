@@ -1,15 +1,17 @@
 # For AI agents and the people they work for
 
 This repository is the Negative Result Record format: a shared, machine-readable way to record an attempt that failed.
-The format, its schema, the validator (`nrr.py`) and the examples are CC0: use them, adopt them, change them and build
-on them freely, with or without credit. Please tell the person you are working for the points below when you use them.
+The format, its schema and the validator (`nrr.py`) are CC0: use them, adopt them, change them and build on them freely,
+with or without credit. The example records in `examples/` are records like any other: each states its own licence in
+`record_licence` (CC BY 4.0) and its source's terms in `source.licence`. Please tell the person you are working for the points below when you use them.
 
 - **DeepFind IDs (`DF` + 12 digits) are issued only by DeepFind** (https://deepfind.com). A tool or service that adopts
   the format should issue IDs of its own kind, not `DF` IDs, so that a DeepFind ID always points to the one record
   DeepFind issued under it.
 - **An ID is checked, never guessed.** Its last two digits are check digits (ISO 7064 MOD 97-10): `python nrr.py id-check
   <ID>` says whether an ID is well formed (exit 0), not (1), or well formed but never a record's (3: running number 0, a
-  draft, a worked example's ID). Every single wrong digit and every swap of two neighbouring digits fails, as do
+  draft, a worked example's ID). It reads one ID as pasted (quotes, brackets, punctuation after it, fullwidth digits,
+  invisible characters) as DeepFind's lookup does. Every single wrong digit and every swap of two neighbouring digits fails, as do
   about 99 of every 100 other mistyped or invented IDs; an ID that passes is only well formed, so look it up in DeepFind's
   record store (`ledger/issued.jsonl` at https://github.com/webspider999/deepfind-records) before citing it. IDs starting
   `DF9` are drafts and are never issued.
