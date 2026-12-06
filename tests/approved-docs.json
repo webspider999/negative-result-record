@@ -2,10 +2,10 @@
  "about": "SHA-256 of each document as last approved; see tests/test_docs.py.",
  "docs": {
   "README.md": "0963af9cee870adbbcebdf780e91aafa5b2c7bcac58e1cf93711c828f79d6541",
-  "SPEC.md": "6d97a0ecf1f3c5bf3f57d42fb54f86ebccb4ff27e42b0f821571bc206ec4779e",
+  "SPEC.md": "a384ac7fa40ca0e353fdec3b05b6c6d44ae9b0865c4db3ef4630e19406a73669",
   "AGENTS.md": "4ca6db60d6881706468bbd653eeff1cd49073b6869d64748ccf226d812704ba0",
   "LICENSE": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
-  "CHANGELOG.md": "d7bcdb5f85e65da9322f58c56b8e6aaee172b7f47346dde295ca01eb1641c546",
+  "CHANGELOG.md": "8d354ea0e6684187eeb3366bd7fb1cf6e6d0b9da8f7f5f9b3e44f8f2481f8739",
   "schema/negative-result-record-0.1.schema.json": "b8e3b0c22267ee18478e8229ae6d342f12e002b7579583365e952c45349f38e0"
  }
 }

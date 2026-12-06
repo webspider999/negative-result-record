@@ -2,6 +2,10 @@
 
 Format 0.1 was a draft until the Day 7 review; it is frozen from 2026-12-01 (tag `v0.1.0`). Changes to fields or their meaning come as a new version.
 
+## 2026-12-06, evening: the spec says earlier versions are served
+
+- **`SPEC.md` still said serving earlier versions was not built yet.** DeepFind built it and issued its first corrections on 6 December 2026 (66 records at version 2, each version 1 at `/r/<ID>/v1`). The rule now says where an earlier version and the list of versions are, as served. No field, value or rule changed. Found by the sync's sweep of every repository's own docs (DeepFind lesson L-docs-11).
+
 ## 2026-12-06, round 5, later: the table follows mapping 0.13.1; two promises of 0.13's rows withdrawn
 
 - **The `outcome` row promised an adverse-event table** for a safety claim with no posted safety outcome: DeepFind's fetch does not keep that part of the registry entry (0 of 12,098 entries with results), so no record had one. The row now says what records show.
