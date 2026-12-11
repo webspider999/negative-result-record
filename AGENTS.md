@@ -20,5 +20,8 @@ with or without credit. The example records in `examples/` are records like any 
   are never issued. Do not cite them as records.
 - **Records DeepFind issues** are CC BY 4.0 for DeepFind's own text: credit the record's ID and its address,
   `https://deepfind.com/r/<ID>`. What a record takes from its source stays under the source's terms (`source.licence`).
+- **Reading DeepFind's records**: https://deepfind.com/llms.txt and https://deepfind.com/api say how every address
+  answers; https://deepfind.com/r/<ID>/with-notes.json gives a record exactly as issued, with any known problem found
+  since and what its answer may then be. A record's `claim` is the statement its attempt tested, not a finding.
 - **Validate before you publish a record**: `python nrr.py validate <file>` checks the schema, the ID and the rules the
   schema cannot express. See `SPEC.md` for what every field means; a field's meaning does not change within format 0.1.
