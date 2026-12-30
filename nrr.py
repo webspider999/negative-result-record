@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Negative Result Record 0.1: ID check, content hash and record validator.
+"""Negative Result Record 0.1 and 0.2 (0.2 is a draft): ID check, content hash and record validator.
 
 Usage:
   python nrr.py validate FILE [FILE ...]   check records (exit 1 if any fails)
@@ -7,9 +7,11 @@ Usage:
                                            (running number 0, a draft DF9..., a worked example's ID); never proof of issue
   python nrr.py id-make 1                  build the ID for a running number
   python nrr.py hash FILE                  print the content hash of a record
+  python nrr.py public-view FILE           what anyone may be shown of a record (0.2: a deposit read after signing in)
 """
 from __future__ import annotations
 
+import datetime
 import hashlib
 import json
 import re
@@ -22,11 +24,14 @@ import rfc8785
 from jsonschema import Draft202012Validator
 
 SCHEMA_PATH = Path(__file__).parent / "schema" / "negative-result-record-0.1.schema.json"
+SCHEMA_PATH_02 = Path(__file__).parent / "schema" / "negative-result-record-0.2.schema.json"
+DEPOSIT_LICENCE = "LicenseRef-DeepFind-Deposit-1.0"
 ID_RE = re.compile(r"DF[0-9]{12}")
 URL_PREFIX = "https://deepfind.com/r/"
 
 # Fields that identify or track a record but are not part of what it says.
 NOT_HASHED = ("id", "url", "version", "status", "withdrawal_reason", "record_licence", "dates", "related", "content_hash")
+NOT_HASHED_02 = NOT_HASHED + ("withdrawal_kind", "withdrawn_by", "removed", "consents", "version_note")
 
 # Source terms that do not allow a record to be published under CC BY 4.0:
 # share-alike, non-commercial, no-derivatives, ODbL.
@@ -101,12 +106,222 @@ def id_valid(df_id: str) -> bool:
 
 def content_hash(record: dict) -> str:
     """SHA-256 over the canonical JSON (RFC 8785) of the record body."""
-    body = {k: v for k, v in record.items() if k not in NOT_HASHED}
+    out = NOT_HASHED_02 if record.get("format_version") == "0.2" else NOT_HASHED
+    body = {k: v for k, v in record.items() if k not in out}
     return "sha256:" + hashlib.sha256(rfc8785.dumps(body)).hexdigest()
 
 
-def _schema() -> Draft202012Validator:
-    return Draft202012Validator(json.loads(SCHEMA_PATH.read_text(encoding="utf-8")))
+def _schema(version: str = "0.1") -> Draft202012Validator:
+    path = SCHEMA_PATH_02 if version == "0.2" else SCHEMA_PATH
+    return Draft202012Validator(json.loads(path.read_text(encoding="utf-8")))
+
+
+# ---------- 0.2 ----------
+
+def orcid_valid(iD) -> bool:
+    """The last character of an ORCID iD is its check digit (ISO 7064 MOD 11-2)."""
+    if not (isinstance(iD, str) and re.fullmatch(r"([0-9]{4}-){3}[0-9]{3}[0-9X]", iD)):
+        return False
+    total = 0
+    for ch in iD.replace("-", "")[:15]:
+        total = (total + int(ch)) * 2
+    return "0123456789X"[(12 - total % 11) % 11] == iD[-1]
+
+
+def ror_valid(ror) -> bool:
+    """A ROR ID's last two digits are a check on the seven characters before them (Crockford base 32, ISO 7064 MOD 97-10)."""
+    m = re.fullmatch(r"https://ror\.org/(0[a-hj-km-np-tv-z0-9]{6})([0-9]{2})", ror) if isinstance(ror, str) else None
+    if not m:
+        return False
+    n = 0
+    for ch in m[1]:
+        n = n * 32 + "0123456789abcdefghjkmnpqrstvwxyz".index(ch)
+    return int(m[2]) == 98 - n * 100 % 97
+
+
+def institution_confirmed(trust) -> list:
+    """The organisations in the Research Organization Registry that confirmed the person. A paper alone is not enough."""
+    return [t["by"] for t in trust or [] if t["kind"] in ("affiliation", "email_domain") and ror_valid(t.get("ror"))]
+
+
+DEPOSITS = ("deposit", "agent_log")
+FIELDS = ("Biology", "Chemistry", "Computer Science", "Economics", "Engineering", "Environmental Science", "Materials Science",
+          "Mathematics", "Medicine", "Neuroscience", "Physics", "Psychology", "Other")
+# A public line is "Tested whether <what, on what>." and one of these, which must agree with counts_against_claim. Code cannot
+# judge the words in between, so a person reads and approves every line (public_line_approved_on).
+STARTS = ("Tested whether ", "Planned to test whether ")
+ENDINGS = {"yes": ("It did not.", "It could not."), "unclear": ("It was not settled.",), "no": ("It ended early for other reasons.",)}
+# The only words a removed record gives as its reason.
+REMOVED_REASON = {"depositor_request": "Withdrawn by the depositor.", "duplicate": "Withdrawn: the same attempt is in another record.",
+                  "misstated": "Withdrawn: it did not say correctly what was done or found.", "not_a_failed_attempt": "Withdrawn: it was not a failed attempt.",
+                  "source_withdrawn": "Withdrawn: its source was withdrawn.", "removed": "Removed for privacy or rights."}
+_PUBLIC = ("format_version", "id", "url", "version", "status", "record_licence", "public_line", "field", "confidence_tier", "performed_by")
+_REMOVED = ("format_version", "id", "url", "version", "status", "removed", "withdrawal_reason", "withdrawal_kind", "withdrawn_by", "dates", "related")
+
+
+def public_view(record: dict) -> dict:
+    """What anyone may be shown without signing in. An imported or mined record is shown whole. A deposit shows its public line
+    and who, where and when. A removed record shows that it was removed. A draft, a record that does not pass the validator, and
+    anything else show nothing. Every page, file, list, search answer and AI answer is made from this, never from the record."""
+    try:
+        if validate(record)[0] or record["status"] == "draft" or is_draft_id(record["id"]):
+            return {}
+        if record.get("removed"):
+            return {k: record[k] for k in _REMOVED if k in record}
+        if record["origin"] in ("import", "mined"):
+            return record
+        if record["format_version"] != "0.2" or record["status"] != "active" or record["record_licence"] != DEPOSIT_LICENCE:
+            return {}
+        who = record["depositor"]
+        who = who["responsible"] if who["kind"] == "agent" else who
+        return {**{k: record[k] for k in _PUBLIC}, "dates": {"added": record["dates"]["added"]},
+                "depositor": {"name": who["name"], "institutions": list(dict.fromkeys(institution_confirmed(who.get("trust"))))}}
+    except Exception:  # whatever cannot be read is not shown
+        return {}
+
+
+def _shown(text, person=False) -> bool:
+    """Whether a name may be shown to anyone: one short line of visible characters, no address. A person's has no digits."""
+    return (isinstance(text, str) and 0 < len(text.strip()) and len(text) <= 200 and all(c.isprintable() or c in "\u200c\u200d" for c in text)
+            and not re.search(r"://|[@<>]", text) and not (person and any(c.isdigit() for c in text)))
+
+
+def _form_02(x, key="", inside=""):
+    """Dates that are not days, and line breaks after a value with a fixed form: a schema's pattern lets one through at the end."""
+    if isinstance(x, dict):
+        return [m for k, v in x.items() for m in _form_02(v, k, key)]
+    if isinstance(x, list):
+        return [m for v in x for m in _form_02(v, key, inside)]
+    if not isinstance(x, str):
+        return []
+    if inside == "dates" or key in ("date", "set_on", "verified_on", "public_line_approved_on", "retrieved"):
+        m = re.fullmatch(r"([0-9]{4})(?:-([0-9]{2})(?:-([0-9]{2}))?)?", x)
+        try:
+            datetime.date(int(m[1]), int(m[2] or 1), int(m[3] or 1))
+        except (TypeError, ValueError):
+            return [f"{key}: {x!r} is not a date"]
+    elif (key.endswith("_by") or key in ("by", "content_hash", "domain", "ror", "orcid", "id")) and x != x.strip():
+        return [f"{key}: a space or line break around the value"]
+    return []
+
+
+def _check_02(r: dict) -> tuple[list, list]:
+    """What 0.2 asks beyond the schema. Called only on a record the schema accepts."""
+    e, w = [], []
+    rid, status, origin, who = r["id"], r["status"], r.get("origin"), r.get("depositor") or {}
+    if not id_valid(rid):
+        e.append("id: not an ID this format gives")
+    if (status == "draft") != is_draft_id(rid):
+        e.append("status: 'draft' and an ID starting DF9 always go together")
+    e += _form_02(r)
+    if r.get("removed"):
+        if any(x.get("relation") != "superseded_by" for x in r.get("related") or []):
+            e.append("related: a removed record names only the record that replaces it (superseded_by)")
+        if r["withdrawal_reason"] != REMOVED_REASON[r["withdrawal_kind"]]:
+            e.append(f"withdrawal_reason: a removed record gives only \"{REMOVED_REASON[r['withdrawal_kind']]}\"")
+        return e, w
+    kind, by, resp = who["kind"], who.get("verified_by"), who.get("responsible") or {}
+    me = resp.get("orcid") if kind == "agent" else who.get("id")
+    signers, readers = r.get("co_signers") or [], r.get("confirmations") or []
+    people = [("depositor", who.get("id"))] if by == "orcid" else []
+    people += [("depositor/responsible", resp["orcid"])] if resp else []
+    people += [("co_signers", c["orcid"]) for c in signers] + [("confirmations", c["orcid"]) for c in readers]
+    for where, iD in people:
+        if not orcid_valid(iD):
+            e.append(f"{where}: {iD!r} is not an ORCID iD in its bare form, 0000-0000-0000-0000, with a right check digit")
+    for t in [t for p in (who, resp, *signers) for t in p.get("trust") or []]:
+        if t.get("ror") and not ror_valid(t["ror"]):
+            e.append(f"trust: {t['ror']!r} is not a ROR ID (its check digits do not match)")
+        if not _shown(t["by"]):
+            e.append("trust/by: the organisation's name, on one line, without an address")
+    own = [who.get("name")] if origin in DEPOSITS and status != "draft" else []   # an agent's own name may have digits
+    people = [p["name"] for p in ([resp] if resp else []) + signers + readers] + ([] if kind == "agent" else own)
+    if not all(_shown(n, person=True) for n in people) or not all(map(_shown, own)):
+        e.append("name: a person's name, on one line, without digits or an address")
+    if kind == "person" and origin in DEPOSITS and (who.get("name") or "").strip().casefold() == "deepfind":
+        e.append("name: only DeepFind's own deposits carry its name")
+    if resp and kind != "agent":
+        e.append("depositor/responsible: only for an agent's deposit")
+    if (r["confidence_tier"] == "co_signed") != bool(signers):
+        e.append("confidence_tier: 'co_signed' and a co-signer always go together")
+    for c in signers:
+        if c["orcid"] == me:
+            e.append("co_signers: nobody can co-sign their own deposit")
+        elif c["name"] in (who.get("name"), resp.get("name")):
+            w.append("co_signers: a co-signer has the depositor's name; check they are two people")
+        if not institution_confirmed(c["trust"]):
+            e.append("co_signers: a co-signer needs an organisation with a ROR ID that has confirmed them")
+    if len({c["orcid"] for c in signers}) < len(signers):
+        e.append("co_signers: the same person twice")
+    if readers and origin in DEPOSITS:
+        e.append("confirmations: only on an imported or mined record; on a deposit, a second person co-signs")
+    if r.get("performed_by") in ("ai_agent", "mixed") and origin in DEPOSITS and not r.get("performed_with"):
+        e.append("performed_with: name the AI model that did the work")
+    if r.get("performed_with") and r["performed_by"] not in ("ai_agent", "mixed"):
+        e.append("performed_with: only for work an AI did, alone or with people")
+    for k in (r.get("version_note") or {}).get("changed", []):
+        if k.split("/")[0] not in _schema("0.2").schema["properties"]:
+            e.append(f"version_note/changed: {k!r} is not a field")
+    if origin not in DEPOSITS:
+        if kind != "import":
+            e.append("depositor/kind: an imported or mined record is filed as an import; a person's own work is a deposit")
+        extra = [k for k in ("verified_by", "verified_on", "trust") if k in who] + [k for k in ("consents", "co_signers") if k in r]
+        if extra:
+            e.append(f"{', '.join(extra)}: only on a deposit")
+        return e, w
+    if kind not in (("agent",) if origin == "agent_log" else ("person", "organisation")):
+        e.append("depositor/kind: 'deposit' comes from a person or the issuer, 'agent_log' from an agent")
+    if "source" in r or r.get("written_by") == "source":
+        e.append("source: a deposit has no other source")
+    said = [k for k in ("stop_reasons_by", "failure_degree_by", "failure_layer_by") if r.get(k) == "source"] + (["advice/by"] if (r.get("advice") or {}).get("by") == "source" else [])
+    said += ["extraction"] if "extraction" in r else []
+    if said:
+        e.append(f"{', '.join(said)}: a deposit has no other source")
+    if r["confidence_tier"] not in ("deposited", "co_signed"):
+        e.append("confidence_tier: a deposit is 'deposited' or 'co_signed'")
+    line = r.get("public_line")
+    if line is not None:
+        end = next((x for x in ENDINGS[r["counts_against_claim"]] if line.endswith(". " + x)), None)
+        start = next((x for x in STARTS if line.startswith(x)), None)
+        middle = line[len(start or ""):-len(end) - 2] if end else line
+        if not (start and end and middle.strip()):
+            (w if status == "draft" else e).append(f"public_line: \"Tested whether <what, on what>.\" and then {' or '.join(repr(x) for x in ENDINGS[r['counts_against_claim']])}")
+        elif start == "Planned to test whether " and r["counts_against_claim"] == "yes":
+            (w if status == "draft" else e).append("public_line: work that was only planned did not count against the claim")
+        elif re.search(r"[.!?;:]\s|[.!?][A-Z]", middle):
+            w.append("public_line: it may hold more than one sentence before the ending: make sure it gives no result away")
+        number = lambda s: re.findall(r"[0-9]+(?:[.,][0-9]+)*", s)
+        asked = {n.replace(",", "") for n in number(f"{r['claim']} {r['tested_on'].get('sample_size')}")}
+        extra = [n for n in number(middle) if n.replace(",", "") not in asked]
+        if extra:
+            w.append(f"public_line: {', '.join(extra)} is not in the claim or the sample size: make sure it is not a result")
+    if status == "draft":
+        return e, w
+    if status == "withdrawn":
+        e.append("removed: a withdrawn deposit keeps only its ID, address, dates and reason")
+    if r["record_licence"] != DEPOSIT_LICENCE:
+        e.append("record_licence: every deposit, the issuer's own included, is under the deposit licence and read after signing in")
+    if r.get("field") not in FIELDS:
+        e.append("field: one of " + ", ".join(FIELDS))
+    want = {"person": "orcid", "agent": "agent_key", "organisation": "issuer"}.get(kind)
+    if want and by != want:
+        e.append(f"depositor/verified_by: a deposit by '{kind}' needs '{want}'")
+    if kind == "person" and not institution_confirmed(who.get("trust")):
+        e.append("depositor/trust: a person's deposit waits as a draft until an organisation with a ROR ID has confirmed them")
+    if kind == "agent" and not institution_confirmed(resp.get("trust")):
+        e.append("depositor/responsible: an agent's deposit needs a responsible person whom an organisation with a ROR ID has confirmed")
+    if kind == "organisation":
+        if {k: v for k, v in who.items() if k != "verified_on"} != {"kind": "organisation", "id": "deepfind", "name": "DeepFind", "verified_by": "issuer"}:
+            e.append("depositor: only DeepFind files deposits as an organisation, as exactly that")
+        if r["performed_by"] == "unknown":
+            e.append("performed_by: the issuer knows who did its own work")
+        if "consents" in r:
+            e.append("consents: the issuer's own deposit has none")
+    elif not r.get("consents"):
+        e.append("consents: the depositor's two choices are needed under the deposit licence")
+    if not r.get("written_by"):
+        e.append("written_by: say who wrote the record's text")
+    return e, w
 
 
 EXAMPLE_IDS = ("DF000000000195", "DF000000000292")   # running numbers 1 and 2: the worked examples' IDs, never issued
@@ -212,10 +427,11 @@ def id_check_code(df_id: str) -> int:
 def validate(record: dict) -> tuple[list[str], list[str]]:
     """Return (errors, warnings). A record is valid when errors is empty."""
     errors, warnings = [], []
-    for e in sorted(_schema().iter_errors(record), key=lambda e: list(e.absolute_path)):
+    v02 = isinstance(record, dict) and record.get("format_version") == "0.2"
+    for e in sorted(_schema("0.2" if v02 else "0.1").iter_errors(record), key=lambda e: list(e.absolute_path)):
         where = "/".join(str(p) for p in e.absolute_path) or "(record)"
         errors.append(f"{where}: {e.message}")
-    if not isinstance(record, dict):
+    if not isinstance(record, dict) or v02 and errors:   # 0.2: the rest reads only what the schema accepts
         return errors, warnings
 
     rid = record.get("id")
@@ -249,6 +465,11 @@ def validate(record: dict) -> tuple[list[str], list[str]]:
         errors.append("stop_reasons: a named rules' reading of Another Study replaces every category of the classifier's, "
                       f"never stands beside them ({reasons})")
 
+    if v02:
+        more = _check_02(record)
+        errors += more[0]
+        warnings += more[1]
+
     stated = record.get("content_hash")
     if isinstance(stated, str) and re.fullmatch(r"sha256:[0-9a-f]{64}", stated):
         try:
@@ -277,7 +498,7 @@ def validate(record: dict) -> tuple[list[str], list[str]]:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) < 2 or argv[0] not in ("validate", "id-check", "id-make", "hash"):
+    if len(argv) < 2 or argv[0] not in ("validate", "id-check", "id-make", "hash", "public-view"):
         print(__doc__)
         return 2
     cmd, args = argv[0], argv[1:]
@@ -289,6 +510,9 @@ def main(argv: list[str]) -> int:
         return 0
     if cmd == "hash":
         print(content_hash(json.loads(Path(args[0]).read_text(encoding="utf-8"))))
+        return 0
+    if cmd == "public-view":
+        print(json.dumps(public_view(json.loads(Path(args[0]).read_text(encoding="utf-8"))), indent=2, ensure_ascii=False))
         return 0
     failed = 0
     for name in args:
