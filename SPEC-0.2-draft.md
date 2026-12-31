@@ -46,6 +46,7 @@ The validator checks what a record says. Whether it is true is for the service t
 
 ## What is said about the attempt
 
+- **`failure_type`** gains an eighth value, `data_fault`: a dataset, file or table that others can use is not what it says it is, shown by a check of the data itself. The claim is what the data say of themselves ("each row is one person"). `counts_against_claim` is `yes` when the fault is certain and `unclear` when it is only likely; when part is certain and part only likely, the claim fails on the certain part and the outcome keeps the two apart. It is for a fault in the data, not for data that are too few or that do not suit a question, and not for a result that fails when the data are used as they stand. In 0.1's order of precedence it comes after `abandoned` and before `opposite_result` and `null_result`. (Three deposits written on 31 December 2026 needed it: 0.1 left only `opposite_result` or `null_result`, and their writers did not agree on which.)
 - **`failure_layer`** and **`failure_layer_by`**: where it failed, from Hanchun Wang's layers (arXiv:2606.21024): `implementation` (it broke down in the code), `communication` (the task was misread), `method` (carried out, did not work), `hypothesis` (the idea is contradicted), `measurement` (the measure could not tell). Always with who judged it.
 - **`reproducibility`**: how often this result was seen within the attempt: `description`, and `runs` when counted.
 - **`advice.notes`**: a tip or warning that is neither an action nor an alternative.

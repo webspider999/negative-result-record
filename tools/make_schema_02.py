@@ -27,6 +27,7 @@ def make():
     p["dates"]["properties"]["withdrawn"] = date
     p["related"]["items"]["properties"]["relation"]["enum"].append("superseded_by")
     # the attempt
+    kinds = p["failure_type"]["enum"]; kinds.insert(kinds.index("abandoned") + 1, "data_fault")
     p["public_line"] = text("What anyone may read of a deposit before signing in: what was tried, on what, and that it failed (or was not settled). No method, result numbers or advice.", 200, True)
     p["public_line_approved_on"] = {**date, "description": "The day the depositor read the public line and agreed to it. For an agent's deposit it is the responsible person, for the issuer's own a person at the issuer."}
     p["failure_layer"] = {"description": "Where the attempt failed, from Hanchun Wang's layers (arXiv:2606.21024). Requires failure_layer_by.", "enum": ["implementation", "communication", "method", "hypothesis", "measurement"]}

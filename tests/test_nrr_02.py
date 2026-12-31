@@ -133,3 +133,9 @@ def test_deepfinds_own_deposit_is_behind_sign_in():
     assert any("issuer's own included" in e for e in errors(seal(dict(own(), record_licence="CC-BY-4.0"))))
 def test_a_01_records_hash_is_what_it_was():
     old = json.loads((ROOT / "examples/software-dead-end.json").read_text(encoding="utf-8")); assert nrr.content_hash(dict(old, consents="x")) != nrr.content_hash(old) and nrr.content_hash(old) == old["content_hash"]
+
+def test_a_fault_in_a_dataset_has_its_own_type_in_02_only():
+    line = "Tested whether each row of a public table of 174 rows holds one person's recordings. It did not."
+    assert errors(deposit(failure_type="data_fault", counts_against_claim="yes", public_line=line)) == []
+    assert errors(deposit(failure_type="data_fault", counts_against_claim="yes", public_line=line, stop_reasons=["Business or Administrative"], stop_reasons_by="depositor"))
+    old = json.loads((ROOT / "examples/software-dead-end.json").read_text(encoding="utf-8")); assert nrr.validate(dict(old, failure_type="data_fault"))[0]

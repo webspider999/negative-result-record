@@ -139,7 +139,8 @@
         "failed_reproduction",
         "stopped_early",
         "method_dead_end",
-        "abandoned"
+        "abandoned",
+        "data_fault"
       ]
     },
     "stop_reasons": {
