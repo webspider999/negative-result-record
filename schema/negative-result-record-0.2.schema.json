@@ -1,0 +1,1362 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deepfind.com/schema/negative-result-record/0.2.json",
+  "title": "Negative Result Record",
+  "description": "One claim, tested once, from one source, that did not work. Format version 0.2 (draft: not in use until released).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "format_version": {
+      "const": "0.2"
+    },
+    "id": {
+      "description": "Permanent DeepFind ID: DF + 10-digit running number + 2 check digits (ISO 7064 MOD 97-10).",
+      "type": "string",
+      "pattern": "^DF[0-9]{12}$"
+    },
+    "url": {
+      "description": "The record's own full address: https://deepfind.com/r/ + id.",
+      "type": "string",
+      "pattern": "^https://deepfind\\.com/r/DF[0-9]{12}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "description": "'draft' is a record that was never issued: its ID starts DF9 and it has no licence.",
+      "enum": [
+        "draft",
+        "active",
+        "withdrawn"
+      ]
+    },
+    "withdrawal_reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "record_licence": {
+      "description": "CC-BY-4.0 for an open record. LicenseRef-DeepFind-Deposit-1.0 for a deposit that is read after signing in: only its public view may be shown to anyone else.",
+      "enum": [
+        "CC-BY-4.0",
+        "LicenseRef-DeepFind-Deposit-1.0"
+      ]
+    },
+    "summary": {
+      "description": "One plain sentence: what was tested, on what, what happened, how sure.",
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 300,
+      "pattern": "^[^\\n\\r]+$"
+    },
+    "claim": {
+      "description": "The statement that was tested, written so it could be true or false.",
+      "type": "string",
+      "minLength": 5
+    },
+    "tested_on": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description"
+      ],
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sample_size": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "sample_unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "design": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "preregistered": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description"
+      ],
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effect": {
+          "$ref": "#/$defs/effect"
+        },
+        "original_effect": {
+          "$ref": "#/$defs/effect"
+        },
+        "p_value": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "failure_type": {
+      "enum": [
+        "null_result",
+        "opposite_result",
+        "failed_replication",
+        "failed_reproduction",
+        "stopped_early",
+        "method_dead_end",
+        "abandoned",
+        "data_fault"
+      ]
+    },
+    "stop_reasons": {
+      "description": "Why a study stopped: one or more Open Targets stop-reason categories (a study can stop for several reasons). Endpoint Met and Success are not accepted: those studies stopped because the treatment worked.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "Negative",
+          "Safety and Side Effects",
+          "Business or Administrative",
+          "Insufficient Enrolment",
+          "Logistics or Resources",
+          "Study Staff Moved",
+          "Covid 19",
+          "Another Study",
+          "Regulatory",
+          "Study Design",
+          "Interim Analysis",
+          "Insufficient Data",
+          "Ethical Reason",
+          "No Context",
+          "Invalid Reason"
+        ]
+      }
+    },
+    "stop_reasons_by": {
+      "description": "Who assigned the stop-reason categories: 'source' (the source states them), 'depositor' (the person who ran the study gives them), 'curated' (a person classified the source's text), 'model:' plus the model's name and version (a classifier did), or 'rules:' plus the name and version of fixed rules run on the source's own text.",
+      "type": "string",
+      "pattern": "^(source|depositor|curated|model:\\S+|rules:\\S+)$"
+    },
+    "counts_against_claim": {
+      "enum": [
+        "yes",
+        "no",
+        "unclear"
+      ]
+    },
+    "failure_degree": {
+      "description": "How the result went against the claim, from Hanchun Wang's negative-knowledge vocabulary (arXiv:2606.21024). Filled only when the source says so or a named party judged it; never guessed. Requires failure_degree_by.",
+      "enum": [
+        "contradicted",
+        "partial",
+        "inconclusive",
+        "unstable",
+        "artifact_driven",
+        "overclaimed"
+      ]
+    },
+    "failure_degree_by": {
+      "description": "Who judged the degree: 'source', 'depositor', 'curated' (a person at DeepFind) or 'model:' plus the model's name and version.",
+      "type": "string",
+      "pattern": "^(source|depositor|curated|model:\\S+)$"
+    },
+    "advice": {
+      "description": "What to do instead, always labelled with who gave it. Action and risk use Hanchun Wang's vocabularies (arXiv:2606.21024).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "by"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "recommended_action"
+          ]
+        },
+        {
+          "required": [
+            "recommended_alternative"
+          ]
+        },
+        {
+          "required": [
+            "notes"
+          ]
+        }
+      ],
+      "properties": {
+        "recommended_action": {
+          "enum": [
+            "retry",
+            "change_method",
+            "narrow_claim",
+            "abandon_route"
+          ]
+        },
+        "recommended_alternative": {
+          "type": "string",
+          "minLength": 1
+        },
+        "risk": {
+          "enum": [
+            "low_risk_omission",
+            "medium_risk_drift",
+            "high_risk_false_progress"
+          ]
+        },
+        "by": {
+          "description": "'source' (the source's own words; evidence_location required) or 'depositor' (the person or agent who deposited the record). DeepFind's own synthesis across records belongs in search answers, never inside a record.",
+          "enum": [
+            "source",
+            "depositor"
+          ]
+        },
+        "evidence_location": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "transferability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope"
+      ],
+      "properties": {
+        "scope": {
+          "enum": [
+            "broad",
+            "setup_bound",
+            "sample_bound",
+            "unknown"
+          ]
+        },
+        "does_not_apply_when": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "confidence_tier": {
+      "description": "Set by DeepFind from evidence, never by the depositor.",
+      "enum": [
+        "deposited",
+        "co_signed",
+        "registry",
+        "published",
+        "reproduced"
+      ]
+    },
+    "field": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "name"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "drug",
+              "gene",
+              "protein",
+              "condition",
+              "organism",
+              "material",
+              "method",
+              "dataset",
+              "model",
+              "software",
+              "other"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tested_work": {
+          "$ref": "#/$defs/link"
+        },
+        "report": {
+          "$ref": "#/$defs/link"
+        },
+        "registration": {
+          "$ref": "#/$defs/link"
+        },
+        "data": {
+          "$ref": "#/$defs/link"
+        },
+        "code": {
+          "$ref": "#/$defs/link"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "licence",
+        "retrieved",
+        "changes"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "record_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "$ref": "#/$defs/link"
+        },
+        "licence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retrieved": {
+          "$ref": "#/$defs/date"
+        },
+        "changes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "original_labels": {
+          "type": "object"
+        }
+      }
+    },
+    "origin": {
+      "enum": [
+        "import",
+        "mined",
+        "deposit",
+        "agent_log"
+      ]
+    },
+    "extraction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "prompt_version",
+        "evidence_location"
+      ],
+      "properties": {
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_location": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_quote": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 300
+        }
+      }
+    },
+    "depositor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "person",
+            "agent",
+            "organisation",
+            "import"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verified_by": {
+          "description": "'orcid': signed in with ORCID. 'agent_key': sent with the agent's own key, which the issuer gave to the responsible person. 'issuer': the issuer deposited its own work.",
+          "enum": [
+            "orcid",
+            "agent_key",
+            "issuer"
+          ]
+        },
+        "verified_on": {
+          "$ref": "#/$defs/date"
+        },
+        "trust": {
+          "$ref": "#/$defs/trust"
+        },
+        "responsible": {
+          "description": "The person who answers for an agent's deposit.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "orcid",
+            "trust"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "orcid": {
+              "$ref": "#/$defs/orcid"
+            },
+            "trust": {
+              "$ref": "#/$defs/trust"
+            }
+          }
+        }
+      }
+    },
+    "performed_by": {
+      "enum": [
+        "humans",
+        "ai_agent",
+        "mixed",
+        "unknown"
+      ]
+    },
+    "dates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "added"
+      ],
+      "properties": {
+        "added": {
+          "$ref": "#/$defs/date"
+        },
+        "updated": {
+          "$ref": "#/$defs/date"
+        },
+        "result": {
+          "type": "string",
+          "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$"
+        },
+        "withdrawn": {
+          "$ref": "#/$defs/date"
+        }
+      }
+    },
+    "related": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "relation"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^DF[0-9]{12}$"
+          },
+          "relation": {
+            "enum": [
+              "same_finding",
+              "same_claim",
+              "contradicts",
+              "supersedes",
+              "superseded_by"
+            ]
+          }
+        }
+      }
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "withdrawal_kind": {
+      "enum": [
+        "duplicate",
+        "misstated",
+        "not_a_failed_attempt",
+        "source_withdrawn",
+        "depositor_request",
+        "removed"
+      ]
+    },
+    "withdrawn_by": {
+      "enum": [
+        "depositor",
+        "deepfind",
+        "source"
+      ]
+    },
+    "removed": {
+      "description": "The content is gone: only this record's ID, address, dates and the reason are left.",
+      "const": true
+    },
+    "public_line": {
+      "description": "What anyone may read of a deposit before signing in: what was tried, on what, and that it failed (or was not settled). No method, result numbers or advice.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\n\\r]+$"
+    },
+    "public_line_approved_on": {
+      "$ref": "#/$defs/date",
+      "description": "The day the depositor read the public line and agreed to it. For an agent's deposit it is the responsible person, for the issuer's own a person at the issuer."
+    },
+    "failure_layer": {
+      "description": "Where the attempt failed, from Hanchun Wang's layers (arXiv:2606.21024). Requires failure_layer_by.",
+      "enum": [
+        "implementation",
+        "communication",
+        "method",
+        "hypothesis",
+        "measurement"
+      ]
+    },
+    "failure_layer_by": {
+      "description": "Who judged the layer, as failure_degree_by.",
+      "type": "string",
+      "pattern": "^(source|depositor|curated|model:\\S+)$"
+    },
+    "reproducibility": {
+      "description": "How often this same result was seen within the attempt.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description"
+      ],
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runs": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      }
+    },
+    "subfield": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "performed_with": {
+      "description": "The AI models that did the work, by name.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "written_by": {
+      "description": "Who wrote the record's text: 'source', 'depositor', 'curated', 'model:' or 'rules:' plus a name.",
+      "type": "string",
+      "pattern": "^(source|depositor|curated|model:\\S+|rules:\\S+)$"
+    },
+    "consents": {
+      "description": "The two choices of the depositor, or for an agent's deposit of the responsible person. They can change at any time, so they are not part of the content hash.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ai_training",
+        "show_as_example",
+        "set_on"
+      ],
+      "properties": {
+        "ai_training": {
+          "type": "boolean"
+        },
+        "show_as_example": {
+          "type": "boolean"
+        },
+        "set_on": {
+          "$ref": "#/$defs/date"
+        }
+      }
+    },
+    "co_signers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "description": "A second researcher who puts their name to the record.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "orcid",
+          "trust",
+          "knows_work",
+          "date"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "orcid": {
+            "$ref": "#/$defs/orcid"
+          },
+          "trust": {
+            "$ref": "#/$defs/trust"
+          },
+          "knows_work": {
+            "enum": [
+              "team",
+              "saw_data"
+            ]
+          },
+          "date": {
+            "$ref": "#/$defs/date"
+          }
+        }
+      }
+    },
+    "confirmations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "description": "Someone who did the work read this record of it. Never raises the tier.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "orcid",
+          "matched_by",
+          "result",
+          "date"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "orcid": {
+            "$ref": "#/$defs/orcid"
+          },
+          "matched_by": {
+            "enum": [
+              "orcid_work",
+              "source_address"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "result": {
+            "enum": [
+              "confirmed",
+              "corrected"
+            ]
+          },
+          "date": {
+            "$ref": "#/$defs/date"
+          }
+        }
+      }
+    },
+    "version_note": {
+      "description": "Why this version differs from the one before.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "by",
+        "why",
+        "changed",
+        "material"
+      ],
+      "properties": {
+        "by": {
+          "description": "Who made it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "name"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "import",
+                "deepfind",
+                "researcher",
+                "depositor"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1
+        },
+        "changed": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "material": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "link": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^https?://\\S+$"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measure",
+        "value"
+      ],
+      "properties": {
+        "measure": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "number"
+        },
+        "interval_low": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "interval_high": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "interval_level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "orcid": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$"
+    },
+    "trust": {
+      "description": "What an organisation or publisher, not the person, has confirmed on the person's ORCID record.",
+      "type": "array",
+      "items": {
+        "description": "One confirmation.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "by"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "affiliation",
+              "email_domain",
+              "work"
+            ]
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "domain": {
+            "type": "string",
+            "pattern": "^[a-z0-9.-]+\\.[a-z0-9-]+$"
+          },
+          "ror": {
+            "type": "string",
+            "pattern": "^https://ror\\.org/0[a-hj-km-np-tv-z0-9]{6}[0-9]{2}$"
+          },
+          "ror_type": {
+            "enum": [
+              "education",
+              "healthcare",
+              "nonprofit",
+              "government",
+              "company",
+              "facility",
+              "archive",
+              "funder",
+              "other"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "if": {
+    "required": [
+      "removed"
+    ]
+  },
+  "then": {
+    "required": [
+      "format_version",
+      "id",
+      "url",
+      "version",
+      "status",
+      "removed",
+      "withdrawal_reason",
+      "withdrawal_kind",
+      "withdrawn_by",
+      "dates"
+    ],
+    "propertyNames": {
+      "enum": [
+        "format_version",
+        "id",
+        "url",
+        "version",
+        "status",
+        "removed",
+        "withdrawal_reason",
+        "withdrawal_kind",
+        "withdrawn_by",
+        "dates",
+        "related"
+      ]
+    },
+    "properties": {
+      "status": {
+        "const": "withdrawn"
+      },
+      "dates": {
+        "required": [
+          "added",
+          "withdrawn"
+        ],
+        "propertyNames": {
+          "enum": [
+            "added",
+            "withdrawn"
+          ]
+        }
+      }
+    }
+  },
+  "else": {
+    "required": [
+      "format_version",
+      "id",
+      "url",
+      "version",
+      "status",
+      "summary",
+      "claim",
+      "tested_on",
+      "outcome",
+      "failure_type",
+      "counts_against_claim",
+      "transferability",
+      "confidence_tier",
+      "origin",
+      "depositor",
+      "performed_by",
+      "dates",
+      "content_hash"
+    ],
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "failure_type": {
+              "const": "stopped_early"
+            }
+          },
+          "required": [
+            "failure_type"
+          ]
+        },
+        "then": {
+          "required": [
+            "stop_reasons",
+            "stop_reasons_by"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "origin": {
+              "enum": [
+                "import",
+                "mined"
+              ]
+            }
+          },
+          "required": [
+            "origin"
+          ]
+        },
+        "then": {
+          "properties": {
+            "source": {
+              "required": [
+                "url"
+              ],
+              "properties": {
+                "url": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "origin": {
+              "const": "mined"
+            }
+          },
+          "required": [
+            "origin"
+          ]
+        },
+        "then": {
+          "required": [
+            "extraction"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "origin": {
+              "enum": [
+                "deposit",
+                "agent_log"
+              ]
+            }
+          },
+          "required": [
+            "origin"
+          ]
+        },
+        "then": {
+          "properties": {
+            "depositor": {
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "status": {
+              "const": "withdrawn"
+            }
+          },
+          "required": [
+            "status"
+          ]
+        },
+        "then": {
+          "required": [
+            "withdrawal_reason"
+          ]
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "failure_degree"
+          ]
+        },
+        "then": {
+          "required": [
+            "failure_degree_by"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "failure_degree_by"
+            ]
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "advice": {
+              "properties": {
+                "by": {
+                  "const": "source"
+                }
+              },
+              "required": [
+                "by"
+              ]
+            }
+          },
+          "required": [
+            "advice"
+          ]
+        },
+        "then": {
+          "properties": {
+            "advice": {
+              "required": [
+                "evidence_location"
+              ],
+              "properties": {
+                "evidence_location": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "origin": {
+              "enum": [
+                "import",
+                "mined"
+              ]
+            }
+          },
+          "required": [
+            "origin"
+          ]
+        },
+        "then": {
+          "properties": {
+            "advice": {
+              "properties": {
+                "by": {
+                  "const": "source"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "failure_layer"
+          ]
+        },
+        "then": {
+          "required": [
+            "failure_layer_by"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "failure_layer_by"
+            ]
+          }
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "stop_reasons"
+          ]
+        },
+        "then": {
+          "required": [
+            "stop_reasons_by"
+          ],
+          "properties": {
+            "failure_type": {
+              "enum": [
+                "stopped_early",
+                "abandoned"
+              ]
+            }
+          }
+        },
+        "else": {
+          "not": {
+            "required": [
+              "stop_reasons_by"
+            ]
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "status": {
+              "const": "draft"
+            }
+          },
+          "required": [
+            "status"
+          ]
+        },
+        "then": {
+          "not": {
+            "required": [
+              "record_licence"
+            ]
+          }
+        },
+        "else": {
+          "required": [
+            "record_licence"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "origin": {
+              "enum": [
+                "import",
+                "mined"
+              ]
+            }
+          },
+          "required": [
+            "origin"
+          ]
+        },
+        "then": {
+          "required": [
+            "source"
+          ],
+          "properties": {
+            "record_licence": {
+              "const": "CC-BY-4.0"
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "record_licence": {
+              "const": "LicenseRef-DeepFind-Deposit-1.0"
+            }
+          },
+          "required": [
+            "record_licence"
+          ]
+        },
+        "then": {
+          "required": [
+            "public_line",
+            "public_line_approved_on"
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "version": {
+              "minimum": 2
+            }
+          },
+          "required": [
+            "version"
+          ]
+        },
+        "then": {
+          "required": [
+            "version_note"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "version_note"
+            ]
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "status": {
+              "const": "withdrawn"
+            }
+          },
+          "required": [
+            "status"
+          ]
+        },
+        "then": {
+          "required": [
+            "withdrawal_kind",
+            "withdrawn_by"
+          ],
+          "properties": {
+            "dates": {
+              "required": [
+                "withdrawn"
+              ]
+            }
+          }
+        },
+        "else": {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "withdrawal_reason"
+                ]
+              },
+              {
+                "required": [
+                  "withdrawal_kind"
+                ]
+              },
+              {
+                "required": [
+                  "withdrawn_by"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
